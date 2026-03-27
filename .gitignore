@@ -3,3 +3,4 @@
 .obsidian/workspace-mobile.json
 .obsidian/plugins/obsidian-git/obsidian_askpass.sh
 .trash/ # mobile trash folder, ignore
+.client.txt
