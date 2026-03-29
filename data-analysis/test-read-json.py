@@ -33,7 +33,7 @@ def get_closest_hrsample_value(arr_x, arr_y, timeStr):
       date_time_iter=arr_x[i]
       # print("date_time_iter = ", date_time_iter)
       difference = datetime_from_str-date_time_iter
-      datetime.second
+      # datetime.second
       # print("difference: ", difference)
       seconds_in_day = 24 * 60 * 60
       diff_seconds = difference.days * seconds_in_day + difference.seconds
@@ -119,6 +119,53 @@ for hdate in dates:
         arr2_y = np.append(arr2_y, interp_value) # interpolated value is more accurate
 
 
+      ## Since all data is in same intervals in second arrays, we can calculate rollling average to third array
+      ## Third array - rolling average (30mins)
+      arr3_x=np.copy(arr2_x)
+      arr3_y=np.zeros((0)) # hr-avgs
+      last_6_values=[]
+      for i in range(0, len(arr2_y)):
+        val_at_i = arr2_y[i]
+        last_6_values.append(val_at_i)
+        if len(last_6_values)>5:
+          last_6_values.pop(0)
+        # print("last 6 values = ", last_6_values) 
+        rolling_avg = np.sum(last_6_values)/len(last_6_values)
+        arr3_y = np.append(arr3_y, rolling_avg)
+        
+      ## Fourth array - rolling average (60mins)
+      arr4_x=np.copy(arr2_x)
+      arr4_y=np.zeros((0)) # hr-avgs
+      last_12_values=[]
+      for i in range(0, len(arr2_y)):
+        val_at_i = arr2_y[i]
+        last_12_values.append(val_at_i)
+        if len(last_12_values)>12:
+          last_12_values.pop(0)
+        # print("last 12 values = ", last_12_values) 
+        rolling_avg = np.sum(last_12_values)/len(last_12_values)
+        arr4_y = np.append(arr4_y, rolling_avg)
+        
+      ## Fifth array - rolling average (120mins) CENTERED!!
+      arr5_x=np.copy(arr2_x)
+      arr5_y=np.zeros((0)) # hr-avgs
+      moving_window_values=[]
+      window_width = 12
+      half_width = int(window_width/2)
+      for i in range(-window_width, len(arr2_y)):
+        val_at_i = 60
+        if i>=0:
+          val_at_i = arr2_y[i]
+        moving_window_values.append(val_at_i)
+        if len(moving_window_values)>window_width:
+          moving_window_values.pop(0)
+        # print("moving_window_values = ", moving_window_values) 
+        rolling_avg = np.sum(moving_window_values)/len(moving_window_values)
+        if i>=0:
+          arr5_y = np.append(arr5_y, rolling_avg)
+      
+      ### After arrays
+
       plt.figure(figsize=(10,6))
       plt.plot(arr_x,arr_y)
       plt.show()
@@ -127,4 +174,18 @@ for hdate in dates:
       
       plt.figure(figsize=(10,6))
       plt.plot(arr2_x,arr2_y)
+      plt.show()
+      
+      # show third - rolling 30min avg plot
+      plt.figure(figsize=(10,6))
+      plt.plot(arr3_x,arr3_y)
+      plt.show()
+      # show fourth - rolling 60min avg plot
+      plt.figure(figsize=(10,6))
+      plt.plot(arr4_x,arr4_y)
+      plt.show()
+      # show fifth - rolling 120min avg plot
+      plt.figure(figsize=(10,6))
+      plt.plot(arr2_x,arr2_y)
+      plt.plot(arr5_x,arr5_y)
       plt.show()
