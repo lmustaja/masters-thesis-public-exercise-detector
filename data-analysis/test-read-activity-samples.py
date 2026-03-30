@@ -1,0 +1,106 @@
+import json
+from datetime import datetime
+import matplotlib.pyplot as plt
+import numpy as np
+
+ACTIVITY_SAMPLES_KEY = "samples"
+
+## function for picking the closest sample (for unified data-array creation)
+def get_closest_hrsample_value(arr_x, arr_y, timeStr):
+   assert(len(arr_x)==len(arr_y))
+   datetime_from_str=datetime.strptime(f"{timeStr}", "%H:%M:%S")
+   print("datetime_from_str = ", datetime_from_str)
+   for i in range(len(arr_x)):
+      date_time_iter=arr_x[i]
+      # print("date_time_iter = ", date_time_iter)
+      difference = datetime_from_str-date_time_iter
+      # datetime.second
+      # print("difference: ", difference)
+      seconds_in_day = 24 * 60 * 60
+      diff_seconds = difference.days * seconds_in_day + difference.seconds
+      if diff_seconds<301: # if diff <5mins
+        print("difference in seconds: ", diff_seconds)
+        closest_sample = arr_y[i]
+        print("closest_sample = ", closest_sample)
+        print("closest time = ", date_time_iter)
+        return closest_sample
+   # as default, return first value
+   return arr_y[0]
+
+def get_interpolated_hrsample_value(arr_x_seconds, arr_y, timeSeconds):
+  assert(len(arr_x_seconds)==len(arr_y))
+  # datetime_from_str=datetime.strptime(f"{timeStr}", "%H:%M:%S")
+  # interpolated_value=np.interp(datetime_from_str, arr_x, arr_y)
+  interpolated_value=np.interp(timeSeconds, arr_x_seconds, arr_y)
+  print("interpolated_value: ", interpolated_value)
+  return interpolated_value
+   
+
+
+# dates = ["26", "27", "28"]
+dates = ["28"]
+FILE_NAME="activities.json"
+
+for hdate in dates:
+  with open(f'../data-collection/data/2026-03-{hdate}/{FILE_NAME}') as f:
+      d = json.load(f)
+      print(d)
+
+      # creating arrays for plotting
+      arr_x = np.zeros((0)) # time values
+      arr_y = np.zeros((0)) # hr-values
+      arr_x_seconds = np.zeros((0))
+      arr2_y = np.zeros((0))
+
+      activity_samples_obj = d[ACTIVITY_SAMPLES_KEY]
+      print("activity_samples_obj = ", activity_samples_obj)
+      activity_steps = activity_samples_obj["steps"]["samples"]
+      activity_total_steps = activity_samples_obj["steps"]["total_steps"]
+      activity_step_interval_ms = activity_samples_obj["steps"]["interval_ms"]
+      activity_zones = activity_samples_obj["activity_zones"]
+      cumulative_steps=0
+      for step in activity_steps:
+          # print(hrsample)
+          steps = step['steps'] # int
+          timestamp = step['timestamp'] #format: "2026-03-26T10:05"
+          timestamp_hhmm = timestamp[11::] # cuts off year-month-day+T
+          print("timestamp_hhmm = ", timestamp_hhmm)
+          # str_time = 
+          sample_datetime=datetime.strptime(f"{timestamp_hhmm}:00", "%H:%M:%S")
+          time_seconds = sample_datetime.hour * 60 * 60 
+          time_seconds += sample_datetime.minute * 60
+          time_seconds += sample_datetime.second
+          print(f"time: {timestamp_hhmm} in seconds = {time_seconds}")
+          print(f"steps: {steps}, timestamp: {timestamp}")
+          arr_x = np.append(arr_x, sample_datetime)
+          arr_y = np.append(arr_y, steps)
+          # arr_x_seconds = np.append(arr_x_seconds, time_seconds)
+          ## creating another y values array, cumulative steps
+          cumulative_steps+=int(steps)
+          arr2_y = np.append(arr2_y, cumulative_steps)
+      
+      arr3_x = np.zeros((0)) # time values
+      arr3_y = np.zeros((0)) # zone values
+      ## getting activity zones
+      activity_zone_samples = activity_samples_obj["activity_zones"]["samples"]
+      for zone_sample in activity_zone_samples:
+        zone = zone_sample["zone"]
+        timestamp = zone_sample['timestamp'] #format: "2026-03-26T10:05"
+        timestamp_hhmm = timestamp[11::] # cuts off year-month-day+T
+        if len(timestamp_hhmm)>5:
+          print(f'WARNING! timestamp {timestamp_hhmm} is too long!')
+          timestamp_hhmm = timestamp_hhmm[0:5]
+          print("resulting timestamp_hhmm = ", timestamp_hhmm)
+        sample_datetime=datetime.strptime(f"{timestamp_hhmm}:00", "%H:%M:%S")
+        
+        arr3_x = np.append(arr3_x, sample_datetime)
+        arr3_y = np.append(arr3_y, zone)
+
+
+      ### Plotting
+
+      plt.figure(figsize=(10,6))
+      # plt.plot(arr_x,arr_y)  # steps
+      # plt.plot(arr_x,arr2_y) # cumulative_steps
+      plt.plot(arr3_x, arr3_y)
+      plt.show()
