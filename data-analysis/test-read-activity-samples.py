@@ -2,6 +2,8 @@ import json
 from datetime import datetime
 import matplotlib.pyplot as plt
 import numpy as np
+import matplotlib.ticker as ticker
+from matplotlib.dates import HOURLY, AutoDateFormatter, AutoDateLocator, ConciseDateFormatter, num2date
 
 ACTIVITY_SAMPLES_KEY = "samples"
 
@@ -135,4 +137,46 @@ for hdate in dates:
       # plt.plot(arr_x,arr2_y) # cumulative_steps
       # plt.plot(arr3_x, arr3_y)
       plt.plot(arr5_x, arr5_y)
+      plt.locator_params('x', True)
+      plt.show()
+
+
+      def my_func_formatter(x, pos):
+        # pos = index+1 of the total locator count
+        # x = ?          
+        print(f"x = {x}")
+        # time_seconds = x.hour * 60 * 60 
+        # time_seconds += x.minute * 60
+        # time_seconds += x.second
+        
+        # return f'{x},{pos}'
+        return f'{x},{pos}'
+
+      fig, axs = plt.subplots(1,1, figsize=(10,6))
+      # axs.xaxis.tick_params(which="major", width=1.00, length=5)
+      # axs.xaxis.set_major_locator(ticker.MaxNLocator(3))
+      # axs.xaxis.set_major_formatter(ticker.FuncFormatter(my_func_formatter))
+      locator = AutoDateLocator()
+      locator.intervald[HOURLY] = [1]  # only show every 1 hours
+      axs.xaxis.set_major_locator(locator)
+      # formatter = AutoDateFormatter(locator)
+      # formatter.scaled[1/(24*60)] = '%M:%S' # only show min and sec
+      # formatter.scaled[1/(24*60)] = '%H:%M' # only show hour and min  
+      # axs.xaxis.set_major_formatter(formatter)
+      
+      def my_format_function(x, pos=None):
+        x = num2date(x)
+        # fmt = '%H:%M'
+        fmt = '%H'
+        label = x.strftime(fmt)
+        return label
+      
+      # formatter = AutoDateFormatter(locator)
+      # formatter.scaled[1/(24*60)] = my_format_function
+      my_formats=['%Y', '%b', '%d', '%H', '%H', '%S.%f']
+      formatter = ConciseDateFormatter(locator, formats=my_formats)
+      axs.grid(True)
+
+      axs.xaxis.set_major_formatter(formatter)
+      axs.plot(arr5_x, arr5_y)
       plt.show()
