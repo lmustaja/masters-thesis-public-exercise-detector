@@ -79,6 +79,17 @@ for hdate in dates:
           cumulative_steps+=int(steps)
           arr2_y = np.append(arr2_y, cumulative_steps)
       
+
+      def get_zone_value(zone:str):
+        match zone:
+          case "SLEEP": return 0.0
+          case "LIGHT": return 1.0
+          case "SEDENTARY": return 2.0
+          case "MODERATE": return 3.0
+          case "VIGOROUS": return 4.0
+        return 0.0
+
+
       arr3_x = np.zeros((0)) # time values
       arr3_y = np.zeros((0)) # zone values
       ## getting activity zones
@@ -93,14 +104,35 @@ for hdate in dates:
           print("resulting timestamp_hhmm = ", timestamp_hhmm)
         sample_datetime=datetime.strptime(f"{timestamp_hhmm}:00", "%H:%M:%S")
         
-        arr3_x = np.append(arr3_x, sample_datetime)
-        arr3_y = np.append(arr3_y, zone)
+        zone_value = get_zone_value(zone)
 
+        arr3_x = np.append(arr3_x, sample_datetime)
+        # arr3_y = np.append(arr3_y, zone)
+        arr3_y = np.append(arr3_y, zone_value)
+      
+      ## rolling average (120mins) CENTERED!!
+      arr5_x=np.copy(arr3_x)
+      arr5_y=np.zeros((0)) # avgs
+      moving_window_values=[]
+      window_width = 12
+      half_width = int(window_width/2)
+      for i in range(-window_width, len(arr3_y)):
+        val_at_i = 0
+        if i>=0:
+          val_at_i = arr3_y[i]
+        moving_window_values.append(val_at_i)
+        if len(moving_window_values)>window_width:
+          moving_window_values.pop(0)
+        # print("moving_window_values = ", moving_window_values) 
+        rolling_avg = np.sum(moving_window_values)/len(moving_window_values)
+        if i>=0:
+          arr5_y = np.append(arr5_y, rolling_avg)
 
       ### Plotting
 
       plt.figure(figsize=(10,6))
       # plt.plot(arr_x,arr_y)  # steps
       # plt.plot(arr_x,arr2_y) # cumulative_steps
-      plt.plot(arr3_x, arr3_y)
+      # plt.plot(arr3_x, arr3_y)
+      plt.plot(arr5_x, arr5_y)
       plt.show()
