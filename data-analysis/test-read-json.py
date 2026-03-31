@@ -152,16 +152,16 @@ for hdate in dates:
       moving_window_values=[]
       window_width = 12
       half_width = int(window_width/2)
-      for i in range(-window_width, len(arr2_y)):
+      for i in range(-half_width, len(arr2_y)+half_width-1):
         val_at_i = 60
         if i>=0:
-          val_at_i = arr2_y[i]
+          val_at_i = arr2_y[min(i, len(arr2_y)-1)] ## limit over values to len
         moving_window_values.append(val_at_i)
         if len(moving_window_values)>window_width:
           moving_window_values.pop(0)
         # print("moving_window_values = ", moving_window_values) 
         rolling_avg = np.sum(moving_window_values)/len(moving_window_values)
-        if i>=0:
+        if i>=0 and len(moving_window_values)==window_width:
           arr5_y = np.append(arr5_y, rolling_avg)
       
       ### After arrays
@@ -185,7 +185,11 @@ for hdate in dates:
       plt.plot(arr4_x,arr4_y)
       plt.show()
       # show fifth - rolling 120min avg plot
-      plt.figure(figsize=(10,6))
-      plt.plot(arr2_x,arr2_y)
-      plt.plot(arr5_x,arr5_y)
+      fig, axs = plt.subplots(1,1, figsize=(10,6))
+      # plt.figure(figsize=(10,6))
+      axs.yaxis.set
+      axs.plot(arr2_x,arr2_y)
+      axs.plot(arr5_x,arr5_y)
+      # plt.ylim(40,180)
+      plt.ylim(bottom=40)
       plt.show()
