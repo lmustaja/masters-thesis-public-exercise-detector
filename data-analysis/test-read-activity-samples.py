@@ -40,11 +40,12 @@ def get_interpolated_hrsample_value(arr_x_seconds, arr_y, timeSeconds):
 
 
 # dates = ["26", "27", "28"]
-dates = ["28"]
+month = "04"
+dates = ["02"]
 FILE_NAME="activities.json"
 
 for hdate in dates:
-  with open(f'../data-collection/data/2026-03-{hdate}/{FILE_NAME}') as f:
+  with open(f'../data-collection/data/2026-{month}-{hdate}/{FILE_NAME}') as f:
       d = json.load(f)
       print(d)
 
@@ -178,5 +179,7 @@ for hdate in dates:
       axs.grid(True)
 
       axs.xaxis.set_major_formatter(formatter)
+      axs.plot(arr3_x, arr3_y)
       axs.plot(arr5_x, arr5_y)
+      plt.ylim(bottom=0,top=3.3)
       plt.show()

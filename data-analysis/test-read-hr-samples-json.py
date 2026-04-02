@@ -22,7 +22,8 @@ HR_SAMPLES_KEY = "heart_rate_samples"
 
 
 # dates = ["26", "27", "28"]
-dates = ["28"]
+month = "04"
+dates = ["02"]
 
 ## function for picking the closest sample (for unified data-array creation)
 def get_closest_hrsample_value(arr_x, arr_y, timeStr):
@@ -63,7 +64,7 @@ def get_interpolated_hrsample_value(arr_x_seconds, arr_y, timeSeconds):
 
 
 for hdate in dates:
-  with open(f'../data-collection/data/2026-03-{hdate}/continuous-heart-rate.json') as f:
+  with open(f'../data-collection/data/2026-{month}-{hdate}/continuous-heart-rate.json') as f:
       d = json.load(f)
       print(d)
       # for key in d:
@@ -187,7 +188,8 @@ for hdate in dates:
       # show fifth - rolling 120min avg plot
       fig, axs = plt.subplots(1,1, figsize=(10,6))
       # plt.figure(figsize=(10,6))
-      axs.yaxis.set
+      # axs.yaxis.set
+      axs.grid(True)
       axs.plot(arr2_x,arr2_y)
       axs.plot(arr5_x,arr5_y)
       # plt.ylim(40,180)
