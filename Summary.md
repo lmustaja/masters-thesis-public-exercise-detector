@@ -9,7 +9,7 @@ aspectRatio: 2:1
 bar:
     yAxisLabel: "Hours"
     yMin: 0
-    barColor: '#077639, #068694, #14b273, #0080ff, #49306B, #7d1a45, #39393A'
+    barColor: '#077639, #28d0e2, #17c264, #0062c4, #49306B, #7d1a45, #39393A'
 ```
 Pie chart of the Time logged in by categories
 ```tracker
@@ -23,7 +23,7 @@ separator: comma
 pie:
   title: Time Distribution
   data: '{{sum(dataset(0))}}, {{sum(dataset(1))}}, {{sum(dataset(2))}}, {{sum(dataset(3))}}, {{sum(dataset(4))}}, {{sum(dataset(5))}}'
-  dataColor: '#077639, #068694, #14b273, #0080ff, #49306B, #7d1a45'
+  dataColor: '#077639, #11a7b8, #17c264, #0062c4, #49306B, #7d1a45'
   label: Research, Data collection, Planning, Coding, Writing, Evaluation
 ```
 
