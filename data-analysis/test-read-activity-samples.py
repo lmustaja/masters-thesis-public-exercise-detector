@@ -118,16 +118,16 @@ for hdate in dates:
       moving_window_values=[]
       window_width = 12
       half_width = int(window_width/2)
-      for i in range(-window_width, len(arr3_y)):
+      for i in range(-half_width, len(arr3_y)+half_width-1):
         val_at_i = 0
         if i>=0:
-          val_at_i = arr3_y[i]
+          val_at_i = arr3_y[min(i, len(arr3_y)-1)] ## limit over values to len
         moving_window_values.append(val_at_i)
         if len(moving_window_values)>window_width:
           moving_window_values.pop(0)
         # print("moving_window_values = ", moving_window_values) 
         rolling_avg = np.sum(moving_window_values)/len(moving_window_values)
-        if i>=0:
+        if i>=0 and len(moving_window_values)==window_width:
           arr5_y = np.append(arr5_y, rolling_avg)
 
       ### Plotting
