@@ -22,6 +22,40 @@ def get_rolling_avg_array(input_arr_y, window_size):
           avg_arr = np.append(avg_arr, rolling_avg)
       return avg_arr
 
+def sampletime_to_dayseconds(sample_datetime):
+  time_seconds = sample_datetime.hour * 60 * 60 
+  time_seconds += sample_datetime.minute * 60
+  time_seconds += sample_datetime.second
+  return time_seconds
+
+def get_steady_interpolated_values(input_arr_x_secs, input_arr_y, interval_min=5):
+  ## Creating array of picked values in GIVEN (5) min intervals
+  arr2_x=np.zeros((0)) # time values
+  arr2_x_seconds=np.zeros((0)) # time values as seconds
+  arr2_y=np.zeros((0)) # interpolated-values
+  minutes_in_day=60*24
+  for i in range(0,minutes_in_day, interval_min):
+    hour_and_minute=divmod(i, 60)
+    hour   = str(hour_and_minute[0])
+    minute = str(hour_and_minute[1])
+    if len(hour)<2:
+      hour = "0"+hour
+    if len(minute)<2:
+      minute= "0"+minute
+    time_string = f"{hour}:{minute}:00"
+    time_seconds = int(hour)*60*60 + int(minute)*60
+    # print("time_string= ",time_string)
+    # print("time_seconds= ",time_seconds)
+    # picked_hr_value=get_closest_hrsample_value(arr_x,arr_y,time_string)
+    # interp_value = get_interpolated_hrsample_value(arr_x, arr_y, time_string)
+    interp_value = get_interpolated_sample_value(input_arr_x_secs, input_arr_y, time_seconds)
+    # closest_val = get_closest_hrsample_value(arr_x, arr_y, time_string) 
+    # print(f"interp_value = {interp_value} (matching closest val: {closest_val})")
+    arr2_x = np.append(arr2_x, datetime.strptime(f"{time_string}", "%H:%M:%S"))
+    arr2_y = np.append(arr2_y, interp_value) # interpolated value is more accurate
+    arr2_x_seconds = np.append(arr2_x_seconds, time_seconds)
+  return arr2_x, arr2_y, arr2_x_seconds
+
 ## interpolation example:
 # day = np.array([2, 4, 7])
 # gold_price = np.array([55, 58, 65])
@@ -55,13 +89,88 @@ def read_hr_samples_x_y_and_xsecs(month, date):
         time = hrsample['sample_time']
         # str_time = 
         sample_datetime=datetime.strptime(f"{time}", "%H:%M:%S")
-        time_seconds = sample_datetime.hour * 60 * 60 
-        time_seconds += sample_datetime.minute * 60
-        time_seconds += sample_datetime.second
+        time_seconds = sampletime_to_dayseconds(sample_datetime)
         # print(f"time: {time} in seconds = {time_seconds}")
         arr_x = np.append(arr_x, sample_datetime)
         arr_y = np.append(arr_y, heart_rate)
         arr_x_seconds = np.append(arr_x_seconds, time_seconds)
   ## finally, return collected array
   return arr_x, arr_y, arr_x_seconds
-    
+
+def get_zone_value(zone:str):
+  match zone:
+    case "SLEEP": return 0.0
+    case "LIGHT": return 1.0
+    case "SEDENTARY": return 2.0
+    case "MODERATE": return 3.0
+    case "VIGOROUS": return 4.0
+  return 0.0
+
+def read_activity_samples_x_y_and_xsecs(month, day):
+  ACTIVITIES_FILE_NAME="activities.json"
+  ACTIVITY_SAMPLES_KEY="samples"
+  with open(f'../data-collection/data/2026-{month}-{day}/{ACTIVITIES_FILE_NAME}') as f:
+      d = json.load(f)
+      # print(d)
+      arr_x = np.zeros((0)) # time values
+      arr_y = np.zeros((0)) # hr-values
+      arr_x_seconds = np.zeros((0))
+      arr2_y = np.zeros((0))
+
+      activity_samples_obj = d[ACTIVITY_SAMPLES_KEY]
+      print("activity_samples_obj = ", activity_samples_obj)
+      activity_steps = activity_samples_obj["steps"]["samples"]
+      activity_total_steps = activity_samples_obj["steps"]["total_steps"]
+      activity_step_interval_ms = activity_samples_obj["steps"]["interval_ms"]
+      activity_zones = activity_samples_obj["activity_zones"]
+      cumulative_steps=0
+      for step in activity_steps:
+          # print(hrsample)
+          steps = step['steps'] # int
+          timestamp = step['timestamp'] #format: "2026-03-26T10:05"
+          timestamp_hhmm = timestamp[11::] # cuts off year-month-day+T
+          # print("timestamp_hhmm = ", timestamp_hhmm)
+          # str_time = 
+          sample_datetime=datetime.strptime(f"{timestamp_hhmm}:00", "%H:%M:%S")
+          time_seconds = sampletime_to_dayseconds(sample_datetime)
+          # print(f"time: {timestamp_hhmm} in seconds = {time_seconds}")
+          # print(f"steps: {steps}, timestamp: {timestamp}")
+          arr_x = np.append(arr_x, sample_datetime)
+          arr_y = np.append(arr_y, steps)
+          # arr_x_seconds = np.append(arr_x_seconds, time_seconds)
+          ## creating another y values array, cumulative steps
+          cumulative_steps+=int(steps)
+          arr2_y = np.append(arr2_y, cumulative_steps)
+          arr_x_seconds = np.append(arr_x_seconds, time_seconds)
+  return arr_x, arr_y, arr_x_seconds, arr2_y
+
+def read_activity_zonesamples_x_y_and_xsecs(month, day):
+  ACTIVITIES_FILE_NAME="activities.json"
+  ACTIVITY_SAMPLES_KEY="samples"
+  with open(f'../data-collection/data/2026-{month}-{day}/{ACTIVITIES_FILE_NAME}') as f:
+    d = json.load(f)
+    # print(d)
+    arr_x_zones = np.zeros((0)) # time values
+    arr_y_zones = np.zeros((0)) # hr-values
+    arr_x_zones_seconds = np.zeros((0))
+    arr_y_numzones = np.zeros((0))
+    activity_samples_obj = d[ACTIVITY_SAMPLES_KEY]
+    ## getting activity zones
+    activity_zone_samples = activity_samples_obj["activity_zones"]["samples"]
+    for zone_sample in activity_zone_samples:
+      zone = zone_sample["zone"]
+      timestamp = zone_sample['timestamp'] #format: "2026-03-26T10:05"
+      timestamp_hhmm = timestamp[11::] # cuts off year-month-day+T
+      if len(timestamp_hhmm)>5:
+        # print(f'WARNING! timestamp {timestamp_hhmm} is too long!')
+        timestamp_hhmm = timestamp_hhmm[0:5]
+        # print("resulting timestamp_hhmm = ", timestamp_hhmm)
+      sample_datetime=datetime.strptime(f"{timestamp_hhmm}:00", "%H:%M:%S")
+      time_seconds = sampletime_to_dayseconds(sample_datetime)
+      zone_value = get_zone_value(zone)
+      ## set values to arrays
+      arr_x_zones = np.append(arr_x_zones, sample_datetime)
+      arr_y_zones = np.append(arr_y_zones, zone)
+      arr_x_zones_seconds = np.append(arr_x_zones_seconds, time_seconds)
+      arr_y_numzones = np.append(arr_y_numzones, zone_value)
+  return arr_x_zones, arr_y_zones, arr_x_zones_seconds, arr_y_numzones

@@ -62,7 +62,7 @@ for hdate in dates:
     
   ## Fifth array - rolling average (120mins) CENTERED!!
   arr5_x=np.copy(arr2_x)
-  arr5_y=get_rolling_avg_array(arr2_y, 12)
+  arr5_y=get_rolling_avg_array(arr2_y, 24)
 
   ### After arrays initialized, start plotting
 
