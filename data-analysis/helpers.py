@@ -1,4 +1,6 @@
 import numpy as np
+import json
+from datetime import datetime
 
 def get_rolling_avg_array(input_arr_y, window_size, initial_value=0):
       avg_arr=np.zeros((0)) # avgs
@@ -30,5 +32,34 @@ def get_interpolated_sample_value(arr_x_seconds, arr_y, timeSeconds):
   # datetime_from_str=datetime.strptime(f"{timeStr}", "%H:%M:%S")
   # interpolated_value=np.interp(datetime_from_str, arr_x, arr_y)
   interpolated_value=np.interp(timeSeconds, arr_x_seconds, arr_y)
-  print("interpolated_value: ", interpolated_value)
+  # print("interpolated_value: ", interpolated_value)
   return interpolated_value
+
+HR_SAMPLES_KEY="heart_rate_samples"
+def read_hr_samples_x_y_and_xsecs(month, date):
+  with open(f'../data-collection/data/2026-{month}-{date}/continuous-heart-rate.json') as f:
+    d = json.load(f)
+    # print(d)
+    
+    # plotting hr samples data
+    arr_x = np.zeros((0)) # time values
+    arr_y = np.zeros((0)) # hr-values
+    arr_x_seconds = np.zeros((0))
+
+    heart_rate_data = d[HR_SAMPLES_KEY]
+    for hrsample in heart_rate_data:
+        # print(hrsample)
+        heart_rate = hrsample['heart_rate']
+        time = hrsample['sample_time']
+        # str_time = 
+        sample_datetime=datetime.strptime(f"{time}", "%H:%M:%S")
+        time_seconds = sample_datetime.hour * 60 * 60 
+        time_seconds += sample_datetime.minute * 60
+        time_seconds += sample_datetime.second
+        # print(f"time: {time} in seconds = {time_seconds}")
+        arr_x = np.append(arr_x, sample_datetime)
+        arr_y = np.append(arr_y, heart_rate)
+        arr_x_seconds = np.append(arr_x_seconds, time_seconds)
+  ## finally, return collected array
+  return arr_x, arr_y, arr_x_seconds
+    

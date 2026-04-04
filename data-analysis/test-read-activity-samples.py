@@ -7,38 +7,6 @@ from matplotlib.dates import HOURLY, AutoDateFormatter, AutoDateLocator, Concise
 
 ACTIVITY_SAMPLES_KEY = "samples"
 
-## function for picking the closest sample (for unified data-array creation)
-def get_closest_hrsample_value(arr_x, arr_y, timeStr):
-   assert(len(arr_x)==len(arr_y))
-   datetime_from_str=datetime.strptime(f"{timeStr}", "%H:%M:%S")
-   print("datetime_from_str = ", datetime_from_str)
-   for i in range(len(arr_x)):
-      date_time_iter=arr_x[i]
-      # print("date_time_iter = ", date_time_iter)
-      difference = datetime_from_str-date_time_iter
-      # datetime.second
-      # print("difference: ", difference)
-      seconds_in_day = 24 * 60 * 60
-      diff_seconds = difference.days * seconds_in_day + difference.seconds
-      if diff_seconds<301: # if diff <5mins
-        print("difference in seconds: ", diff_seconds)
-        closest_sample = arr_y[i]
-        print("closest_sample = ", closest_sample)
-        print("closest time = ", date_time_iter)
-        return closest_sample
-   # as default, return first value
-   return arr_y[0]
-
-def get_interpolated_hrsample_value(arr_x_seconds, arr_y, timeSeconds):
-  assert(len(arr_x_seconds)==len(arr_y))
-  # datetime_from_str=datetime.strptime(f"{timeStr}", "%H:%M:%S")
-  # interpolated_value=np.interp(datetime_from_str, arr_x, arr_y)
-  interpolated_value=np.interp(timeSeconds, arr_x_seconds, arr_y)
-  print("interpolated_value: ", interpolated_value)
-  return interpolated_value
-   
-
-
 # dates = ["26", "27", "28"]
 month = "04"
 dates = ["02"]
