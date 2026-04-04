@@ -2,11 +2,13 @@ import numpy as np
 import json
 from datetime import datetime
 
-def get_rolling_avg_array(input_arr_y, window_size, initial_value=0):
+def get_rolling_avg_array(input_arr_y, window_size):
       avg_arr=np.zeros((0)) # avgs
       moving_window_values=[]
       window_width = int(window_size)
+      assert window_size%2==0, "INPUT ERROR: the given window_size must be EVEN number"
       half_width = int(window_width/2)
+      initial_value = input_arr_y[0]
       for i in range(-half_width, len(input_arr_y)+half_width-1):
         val_at_i = initial_value
         if i>=0:
