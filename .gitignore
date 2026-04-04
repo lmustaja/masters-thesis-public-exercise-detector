@@ -5,3 +5,4 @@
 .trash/ # mobile trash folder, ignore
 .client.txt
 data-collection/data
+data-analysis/__pycache__

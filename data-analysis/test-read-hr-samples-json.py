@@ -5,6 +5,8 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 # import datetime
 import numpy as np
+from helpers import get_interpolated_sample_value
+from helpers import get_rolling_avg_array
 
 # x = np.array([datetime.datetime(2013, 9, 28, i, 0) for i in range(24)])
 # y = np.random.randint(100, size=x.shape)
@@ -24,44 +26,6 @@ HR_SAMPLES_KEY = "heart_rate_samples"
 # dates = ["26", "27", "28"]
 month = "04"
 dates = ["02"]
-
-## function for picking the closest sample (for unified data-array creation)
-def get_closest_hrsample_value(arr_x, arr_y, timeStr):
-   assert(len(arr_x)==len(arr_y))
-   datetime_from_str=datetime.strptime(f"{timeStr}", "%H:%M:%S")
-   print("datetime_from_str = ", datetime_from_str)
-   for i in range(len(arr_x)):
-      date_time_iter=arr_x[i]
-      # print("date_time_iter = ", date_time_iter)
-      difference = datetime_from_str-date_time_iter
-      # datetime.second
-      # print("difference: ", difference)
-      seconds_in_day = 24 * 60 * 60
-      diff_seconds = difference.days * seconds_in_day + difference.seconds
-      if diff_seconds<301: # if diff <5mins
-        print("difference in seconds: ", diff_seconds)
-        closest_sample = arr_y[i]
-        print("closest_sample = ", closest_sample)
-        print("closest time = ", date_time_iter)
-        return closest_sample
-   # as default, return first value
-   return arr_y[0]
-
-## interpolation example:
-# day = np.array([2, 4, 7])
-# gold_price = np.array([55, 58, 65])
-# # find the value of gold on day 3
-# day3_value = np.interp(3, day, gold_price)
-# print("The value of gold on day 3 is", day3_value)
-def get_interpolated_hrsample_value(arr_x_seconds, arr_y, timeSeconds):
-  assert(len(arr_x_seconds)==len(arr_y))
-  # datetime_from_str=datetime.strptime(f"{timeStr}", "%H:%M:%S")
-  # interpolated_value=np.interp(datetime_from_str, arr_x, arr_y)
-  interpolated_value=np.interp(timeSeconds, arr_x_seconds, arr_y)
-  print("interpolated_value: ", interpolated_value)
-  return interpolated_value
-   
-
 
 for hdate in dates:
   with open(f'../data-collection/data/2026-{month}-{hdate}/continuous-heart-rate.json') as f:
@@ -113,9 +77,9 @@ for hdate in dates:
         print("time_seconds= ",time_seconds)
         # picked_hr_value=get_closest_hrsample_value(arr_x,arr_y,time_string)
         # interp_value = get_interpolated_hrsample_value(arr_x, arr_y, time_string)
-        interp_value = get_interpolated_hrsample_value(arr_x_seconds, arr_y, time_seconds)
-        closest_val = get_closest_hrsample_value(arr_x, arr_y, time_string) 
-        print(f"interp_value = {interp_value} (matching closest val: {closest_val})")
+        interp_value = get_interpolated_sample_value(arr_x_seconds, arr_y, time_seconds)
+        # closest_val = get_closest_hrsample_value(arr_x, arr_y, time_string) 
+        # print(f"interp_value = {interp_value} (matching closest val: {closest_val})")
         arr2_x = np.append(arr2_x, datetime.strptime(f"{time_string}", "%H:%M:%S"))
         arr2_y = np.append(arr2_y, interp_value) # interpolated value is more accurate
 
@@ -149,23 +113,9 @@ for hdate in dates:
         
       ## Fifth array - rolling average (120mins) CENTERED!!
       arr5_x=np.copy(arr2_x)
-      arr5_y=np.zeros((0)) # hr-avgs
-      moving_window_values=[]
-      window_width = 12
-      half_width = int(window_width/2)
-      for i in range(-half_width, len(arr2_y)+half_width-1):
-        val_at_i = 60
-        if i>=0:
-          val_at_i = arr2_y[min(i, len(arr2_y)-1)] ## limit over values to len
-        moving_window_values.append(val_at_i)
-        if len(moving_window_values)>window_width:
-          moving_window_values.pop(0)
-        # print("moving_window_values = ", moving_window_values) 
-        rolling_avg = np.sum(moving_window_values)/len(moving_window_values)
-        if i>=0 and len(moving_window_values)==window_width:
-          arr5_y = np.append(arr5_y, rolling_avg)
-      
-      ### After arrays
+      arr5_y=get_rolling_avg_array(arr2_y, 12, 60)
+
+      ### After arrays initialized, start plotting
 
       plt.figure(figsize=(10,6))
       plt.plot(arr_x,arr_y)
