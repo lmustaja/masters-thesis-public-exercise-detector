@@ -120,11 +120,12 @@ def show_one_date_samples_chart(month, day):
   # plt.plot(raw_act_x, raw_act_y, scalex=True, scaley=50)
   plt.ylim(bottom=0,top=130)
   ## Add some marker v-lines for known interesting locations
-  plt.axvline(x=high_activity_start_time, color='#00f6', label="high_act-START")
-  plt.axvline(x=high_activity_end_time, color='#f006', label="high_act-END")
-  plt.legend() # to update v-lines to legend
-  for htime in hact_times:
-    plt.axvline(x=htime, color='#ff03', label="high_activity")
+  if len(hact_times)>0:
+    plt.axvline(x=high_activity_start_time, color='#00f6', label="high_act-START")
+    plt.axvline(x=high_activity_end_time, color='#f006', label="high_act-END")
+    plt.legend() # to update v-lines to legend
+    for htime in hact_times:
+      plt.axvline(x=htime, color='#ff03', label="high_activity")
   plt.show()
 
-show_one_date_samples_chart("03", "30")
+show_one_date_samples_chart("04", "04")
