@@ -40,15 +40,16 @@ def show_one_date_samples_chart(month, day):
   # - print out when BOTH hr and activityzone average value exceeds certain threshold
   hr_exceeded = False
   act_scaled_exceeded = False
-  HR_THRESHOLD=80
+  HR_THRESHOLD=100
   HR_OFF_THRESHOLD=70
-  ACT_SCALED_THRESHOLD=80
+  ACT_SCALED_THRESHOLD=90
   ACT_SCALED_OFF_THRESHOLD=70
   prev_high_activity_time_seconds=0
   high_activity_start_seconds=0
   high_activity_start_time=""
   high_activity_end_seconds=0
   high_activity_end_time=""
+  hact_times=[]
   print("--- QUICK ANALYSIS --- ")
   for i in range(len(hr_y_60min_ravg)):
     hr_60min_ravg = hr_y_60min_ravg[i]
@@ -82,15 +83,18 @@ def show_one_date_samples_chart(month, day):
       if prev_high_activity_time_seconds>=time_seconds-599:
         high_activity_end_seconds = time_seconds
         high_activity_end_time = time_at_i
+        hact_times.append(time_at_i)
       else:
         print("-- no longer continuous high-activity, over 10min break - at ", time_at_i)
       prev_high_activity_time_seconds=time_seconds
   # print the end result of detected high-activity
   print("--- End of analysis --- Results:")
-  print("High-activity started at ", high_activity_start_time)
-  print("High-activity ended   at ", high_activity_end_time)
-  print("High-activity duration  :", high_activity_end_time-high_activity_start_time)
-
+  if (high_activity_start_seconds != 0 and high_activity_end_seconds != 0):
+    print("High-activity started at ", high_activity_start_time)
+    print("High-activity ended   at ", high_activity_end_time)
+    print("High-activity duration  :", high_activity_end_time-high_activity_start_time)
+  else:
+    print("No high-activity detected.")
   
   ## TESTING - just plot as is to same chart
   fig, axs = plt.subplots(1,1, figsize=(10,6))
@@ -106,14 +110,21 @@ def show_one_date_samples_chart(month, day):
 
   axs.xaxis.set_major_formatter(formatter)
   # axs.plot(raw_hr_x, raw_hr_y)
-  axs.plot(hr_x_5min, hr_y_5min)
-  axs.plot(hr_x_5min, hr_y_60min_ravg)
+  axs.plot(hr_x_5min, hr_y_5min, label="hr")
+  axs.plot(hr_x_5min, hr_y_60min_ravg, label="hr_60min_ravg")
   # axs.plot(raw_act_x, scaled_act_y)
   # axs.plot(azones_x, azones_y_scaled)
-  axs.plot(azones_x_5min, azones_y_120min_ravg_scaled)
+  axs.plot(azones_x_5min, azones_y_120min_ravg_scaled, label="activity_sc_120min_ravg")
+  axs.legend()
 
   # plt.plot(raw_act_x, raw_act_y, scalex=True, scaley=50)
   plt.ylim(bottom=0,top=130)
+  ## Add some marker v-lines for known interesting locations
+  plt.axvline(x=high_activity_start_time, color='#00f6', label="high_act-START")
+  plt.axvline(x=high_activity_end_time, color='#f006', label="high_act-END")
+  plt.legend() # to update v-lines to legend
+  for htime in hact_times:
+    plt.axvline(x=htime, color='#ff03', label="high_activity")
   plt.show()
 
-show_one_date_samples_chart("04", "01")
+show_one_date_samples_chart("03", "30")
