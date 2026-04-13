@@ -6,3 +6,4 @@
 .client.txt
 data-collection/data
 data-analysis/__pycache__
+data-collection/v4_data/v4_example_ppi_samples.json
