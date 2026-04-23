@@ -6,7 +6,7 @@ from helpers import get_rolling_avg_array
 from helpers import sampletime_to_dayseconds
 import matplotlib.pyplot as plt
 from matplotlib.dates import HOURLY, AutoDateFormatter, AutoDateLocator, ConciseDateFormatter, num2date
-
+from datetime import datetime
 
 
 
@@ -104,9 +104,12 @@ def show_one_date_samples_chart(month, day):
   locator = AutoDateLocator()
   locator.intervald[HOURLY] = [1]  # only show every 1 hours
   axs.xaxis.set_major_locator(locator)
-  my_formats=['%Y', '%b', '%d', '%H', '%H', '%S.%f'] ## just %H for more concise format
+  my_formats=['%Y', '%b', '%d', '%H', '%H:%M', '%S.%f'] ## just %H for more concise format
   formatter = ConciseDateFormatter(locator, formats=my_formats)
   axs.grid(True)
+
+  ## Trimming to show only part of the graph (for zoomed in view)
+
 
   axs.xaxis.set_major_formatter(formatter)
   # axs.plot(raw_hr_x, raw_hr_y)
@@ -126,6 +129,22 @@ def show_one_date_samples_chart(month, day):
     plt.legend() # to update v-lines to legend
     for htime in hact_times:
       plt.axvline(x=htime, color='#ff03', label="high_activity")
+  ## add some custom markers (labels or other notable points in time)
+  ## walk START
+  plt.axvline(x=datetime.strptime(f"19:24:00", "%H:%M:%S"), color='#0747', label="walk start") # green
+  # plt.axvline(x=datetime.strptime(f"19:28:00", "%H:%M:%S"), color='#0747', label="walk start") # green
+  ## walk END
+  # plt.axvline(x=datetime.strptime(f"19:48:00", "%H:%M:%S"), color='#7007', label="walk end") # red
+  plt.axvline(x=datetime.strptime(f"19:43:00", "%H:%M:%S"), color='#7007', label="walk end") # red
+  # plt.axvline(x=datetime.strptime(f"19:47:00", "%H:%M:%S"), color='#7007', label="sitting") # red
+  # plt.axvline(x=datetime.strptime(f"19:50:00", "%H:%M:%S"), color='#7007', label="hr lowered") # red
+  plt.legend() # updating custom lines to legend
+  ## limit to selected hours
+  plt.xlim(left=datetime.strptime(f"16:00:00", "%H:%M:%S"),
+           right=datetime.strptime(f"21:00:00", "%H:%M:%S"))
+  ## final show command
   plt.show()
 
-show_one_date_samples_chart("04", "04")
+## parameters: month, day
+## 14th of April - moderate-high level walking, 1.4km
+show_one_date_samples_chart("04", "14")
