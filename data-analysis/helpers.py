@@ -28,6 +28,28 @@ def sampletime_to_dayseconds(sample_datetime):
   time_seconds += sample_datetime.second
   return time_seconds
 
+## '1' -> '01'
+def zeropad(val):
+  if val<10:
+    return f"0{val}"
+  return val
+
+## dayseconds = seconds from the start of the day
+def dayseconds_to_sampletime(dayseconds):
+  print("dayseconds_to_sampletime() dayseconds = ", dayseconds)
+  intDaySeconds = int(dayseconds)
+  if not dayseconds: 
+    print("dayseconds NOT detected - resulting in 00:00:00 sampletime..")
+    return datetime.strptime(f"00:00:00", "%H:%M:%S")
+  remSeconds = int(intDaySeconds % 60)
+  fullMinuteSeconds = int(intDaySeconds-remSeconds)
+  fullMinutes = int(fullMinuteSeconds/60)
+  remMinutes = int(fullMinutes % 60) 
+  fullHours = int((fullMinutes-remMinutes) / 60)
+  timeString = f"{zeropad(fullHours)}:{zeropad(remMinutes)}:{zeropad(remSeconds)}"
+  print("dayseconds converted to timestring: ", timeString)
+  return datetime.strptime(f"{timeString}", "%H:%M:%S")
+
 def get_steady_interpolated_values(input_arr_x_secs, input_arr_y, interval_min=5):
   ## Creating array of picked values in GIVEN (5) min intervals
   arr2_x=np.zeros((0)) # time values
@@ -174,3 +196,56 @@ def read_activity_zonesamples_x_y_and_xsecs(month, day):
       arr_x_zones_seconds = np.append(arr_x_zones_seconds, time_seconds)
       arr_y_numzones = np.append(arr_y_numzones, zone_value)
   return arr_x_zones, arr_y_zones, arr_x_zones_seconds, arr_y_numzones
+
+def read_v4_activity_samples_x_y_and_xsecs(month, day):
+  ACTIVITIES_FILE_NAME="activities_samples.json"
+  with open(f'../data-collection/v4_activities/{month}_{day}_{ACTIVITIES_FILE_NAME}') as f:
+      d = json.load(f)
+      # print(d)
+      arr_x = np.zeros((0)) # time values
+      arr_y = np.zeros((0)) # met numerical values
+      arr_x_seconds = np.zeros((0)) # time as day-seconds (seconds from the start of the day)
+      arr2_y = np.zeros((0))
+
+      # v4_activity_samples_obj = d[ACTIVITY_SAMPLES_KEY]
+      # print("v4_activity_samples_obj = ", v4_activity_samples_obj)
+      activity_days = d["activityDays"]
+      first_activity_day = activity_days[0]
+      activities_per_device = first_activity_day["activitiesPerDevice"] # just picking first device for now
+      first_device_activity = activities_per_device[0]
+      device_reference = first_device_activity["deviceReference"]
+      print(f"Activity on day {month}-{day} from device: {device_reference}")
+      activity_samples = first_device_activity["activitySamples"][0] # in array, only 1 value
+      ## activitySamples object has sportInfos, activityInfos, inactivityInfos, stepSamples and metSamples
+      ## here we are only interested in comparing v3 picked values to metSamples
+      metSamples = activity_samples["metSamples"]
+      metInterval = metSamples["interval"]
+      metStartTime = metSamples["startTime"]
+      print(f"getting metSamples for {month}-{day} starting at {metStartTime} with {metInterval} ms interval..")
+      metValuesArray = metSamples["mets"]
+      lenMetSamples = len(metValuesArray)
+      print(f"found {lenMetSamples} met samples.. converting to timeline values (x and y)...")
+      ## Converting mets to timeline x and y arrays
+      startDateTime = datetime.strptime(f"{metStartTime}", "%H:%M:%S")
+      startSeconds = sampletime_to_dayseconds(startDateTime)
+
+      ## Testing - dayseconds to sampletime
+      # test_value = 8*60*60+41*60+32
+      # sampletime_1 = dayseconds_to_sampletime(test_value)
+      # print(f"Testing dayseconds to sampletime, should be 8:41:32, was {sampletime_1}")
+      # -> Testing dayseconds to sampletime, should be 8:41:32, was 1900-01-01 08:41:32
+
+      metIntervalSeconds = metInterval/1000
+      met_i=0
+      lastSecondOfDay = 86400
+      for metValue in metValuesArray:
+        met_i+=1
+        metSeconds = startSeconds+(met_i*metIntervalSeconds)
+        if metSeconds >= lastSecondOfDay:
+          continue # skip sample overflow over day
+        metDateTime = datetime.strptime(f"{metStartTime}", "%H:%M:%S")
+        metSampleTime = dayseconds_to_sampletime(metSeconds)
+        arr_x = np.append(arr_x, metSampleTime)
+        arr_y = np.append(arr_y, metValue)
+        arr_x_seconds = np.append(arr_x_seconds, metSeconds)
+  return arr_x, arr_y, arr_x_seconds #, arr2_y no need for second y-array at the moment.

@@ -1,5 +1,6 @@
 from helpers import read_hr_samples_x_y_and_xsecs
 from helpers import read_activity_samples_x_y_and_xsecs
+from helpers import read_v4_activity_samples_x_y_and_xsecs
 from helpers import read_activity_zonesamples_x_y_and_xsecs
 from helpers import get_steady_interpolated_values
 from helpers import get_rolling_avg_array
@@ -21,6 +22,7 @@ def show_one_date_samples_chart(month, day):
   print("hr samples max value = ", max(raw_hr_y))
   ## read activity samples of same day
   raw_act_x, raw_act_y, raw_act_x_secs, act_cumul_steps = read_activity_samples_x_y_and_xsecs(month, day)
+  
   # get steady 5min interval hr values by interpolating
   hr_x_5min, hr_y_5min, hr_x_5min_secs = get_steady_interpolated_values(raw_hr_x_secs, raw_hr_y, 5)
   hr_y_60min_ravg = get_rolling_avg_array(hr_y_5min, 12)
@@ -30,11 +32,23 @@ def show_one_date_samples_chart(month, day):
   ## Using numeric zones to display in same graph, scaled by x40 (0-160)
   azones_x_5min, azones_y_5min, _unusedsteadyxsecs = get_steady_interpolated_values(azones_x_secs, azones_y_num, 5)
   azones_y_120min_ravg = get_rolling_avg_array(azones_y_5min, 24)
-  scaler = lambda x : x*40.0
-  # azones_y_scaled = [scaler(y) for y in azones_y_num] 
+  scaler = lambda x : x*50.0
+  azones_y_scaled = [scaler(y) for y in azones_y_num]
+  azones_y_5m_scaled = [scaler(y) for y in azones_y_5min]
+
   scaler2 = lambda x : x*50.0
   azones_y_120min_ravg_scaled = [scaler2(y) for y in azones_y_120min_ravg] 
   # scaled_act_y = [scaler(y) for y in raw_act_y]
+
+  ## Let's put the v4 extracted values to same chart for comparison.
+  raw_v4_act_x, raw_v4_act_y, raw_v4_act_x_secs = read_v4_activity_samples_x_y_and_xsecs(month, day)
+
+  # 5 min - interpolated - met samples from v4
+  v4_mets_x_5min, v4_mets_y_5min, _unused = get_steady_interpolated_values(raw_v4_act_x_secs, raw_v4_act_y, 5)
+  # scaled to with same y-scaler to compare
+  v4_mets_y_5m_scaled = [scaler(y) for y in v4_mets_y_5min]
+  v4_mets_y_raw_scaled = [scaler(y) for y in raw_v4_act_y]
+
 
   ## Quick automatic analysis -
   # - print out when BOTH hr and activityzone average value exceeds certain threshold
@@ -117,6 +131,10 @@ def show_one_date_samples_chart(month, day):
   axs.plot(hr_x_5min, hr_y_60min_ravg, label="hr_60min_ravg")
   # axs.plot(raw_act_x, scaled_act_y)
   # axs.plot(azones_x, azones_y_scaled)
+  # axs.plot(azones_x_5min, azones_y_5m_scaled, label="azones_5m_scaled")
+  axs.plot(azones_x, azones_y_scaled, label="azones_raw_scaled")
+  axs.plot(raw_v4_act_x, v4_mets_y_raw_scaled, label="v4_mets_raw_scaled")
+  # axs.plot(v4_mets_x_5min, v4_mets_y_5m_scaled, label="v4_mets_5m_scaled")
   axs.plot(azones_x_5min, azones_y_120min_ravg_scaled, label="activity_sc_120min_ravg")
   axs.legend()
 
@@ -129,15 +147,21 @@ def show_one_date_samples_chart(month, day):
     plt.legend() # to update v-lines to legend
     for htime in hact_times:
       plt.axvline(x=htime, color='#ff03', label="high_activity")
+  
   ## add some custom markers (labels or other notable points in time)
   ## walk START
-  plt.axvline(x=datetime.strptime(f"19:24:00", "%H:%M:%S"), color='#0747', label="walk start") # green
-  # plt.axvline(x=datetime.strptime(f"19:28:00", "%H:%M:%S"), color='#0747', label="walk start") # green
+  plt.axvline(x=datetime.strptime(f"19:24:00", "%H:%M:%S"), 
+              color='#7717', label="custom1 - 19:20") # yellow
+  # plt.axvline(x=datetime.strptime(f"19:24:00", "%H:%M:%S"), color='#0747', label="walk start") # green
+  plt.axvline(x=datetime.strptime(f"19:28:00", "%H:%M:%S"), color='#0747', label="walk start") # green
   ## walk END
-  # plt.axvline(x=datetime.strptime(f"19:48:00", "%H:%M:%S"), color='#7007', label="walk end") # red
-  plt.axvline(x=datetime.strptime(f"19:43:00", "%H:%M:%S"), color='#7007', label="walk end") # red
+  # plt.axvline(x=datetime.strptime(f"19:43:00", "%H:%M:%S"), color='#7007', label="walk end") # red
   # plt.axvline(x=datetime.strptime(f"19:47:00", "%H:%M:%S"), color='#7007', label="sitting") # red
   # plt.axvline(x=datetime.strptime(f"19:50:00", "%H:%M:%S"), color='#7007', label="hr lowered") # red
+  plt.axvline(x=datetime.strptime(f"19:48:00", "%H:%M:%S"), color='#7007', label="walk end") # red
+  plt.axvline(x=datetime.strptime(f"19:50:00", "%H:%M:%S"), 
+              color='#7717', label="custom2 - 19:50") # yellow
+  
   plt.legend() # updating custom lines to legend
   ## limit to selected hours
   plt.xlim(left=datetime.strptime(f"16:00:00", "%H:%M:%S"),
@@ -147,4 +171,4 @@ def show_one_date_samples_chart(month, day):
 
 ## parameters: month, day
 ## 14th of April - moderate-high level walking, 1.4km
-show_one_date_samples_chart("04", "14")
+show_one_date_samples_chart("04", "20")
