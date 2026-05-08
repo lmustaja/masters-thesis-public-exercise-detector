@@ -8,3 +8,5 @@ data-collection/data
 data-analysis/__pycache__
 
 /data-collection/v4_data/
+data-collection/data-fetcher-js/node_modules
+**/node_modules
