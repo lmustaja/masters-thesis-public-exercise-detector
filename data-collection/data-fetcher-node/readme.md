@@ -22,6 +22,10 @@ Data-fetcher should handle following responsibilities:
 * `ps -ef` - find processes and PIDs
 * `netstat -ano | grep "LISTENING" | grep ":8081"` - find all listening servers - with port 8081 (last col is PID)
 * `tasklist | findstr "<pid>"` - find what task that PID is
+* Then using CMD and `taskkill /PID <pid> /F` (/F if needed)
+
+OR
+* go to http://localhost:8081/shutdown - to send shutdown request - server self-terminates.
 
 ## Notes & Design
 

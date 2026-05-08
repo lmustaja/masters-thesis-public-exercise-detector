@@ -6,7 +6,7 @@ import {
   logBrightyellow,
   yellow,
 } from "./common/colors";
-import { logE } from "./common/log";
+import { logE, logW } from "./common/log";
 
 // --------------------------
 // CONSTANTS
@@ -19,6 +19,8 @@ type Endpoints = {
 const SERVER_PORT = 8081;
 const ENDPOINTS: Endpoints = {
   "/hello": "for quick test response - check if server is up",
+  "/shutdown":
+    "for shutting down the server - for easier kill of hanging server",
 };
 
 // --------------------------
@@ -38,6 +40,12 @@ const getEndpointDefs = () => {
 export const server_main = async (server: Server) => {
   logBrightyellow("SERVER-main started");
 
+  const shutdown_server = (reason_str: string) => {
+    logW("Shutting down server, reason: " + reason_str);
+    server.closeAllConnections();
+    server.close();
+  };
+
   const AUTH_CALLBACK_URL = "/authcode";
   server.on("request", (request, res) => {
     const requrl: string = request?.url?.toString() ?? "";
@@ -45,12 +53,24 @@ export const server_main = async (server: Server) => {
     const definedEndpoints = Object.keys(ENDPOINTS);
     if (definedEndpoints.includes(requrl)) {
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end("ok");
+      if (requrl === "/hello") {
+        res.end("Hello there!");
+      } else if (requrl === "/shutdown") {
+        res.end("Ok. Shutting server down..");
+        shutdown_server("/shutdown -request");
+      } else {
+        res.end("ok");
+      }
     }
 
     if (request.url == AUTH_CALLBACK_URL) {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end("ok");
+    }
+    if (requrl === "/") {
+      // just localhost:8081 (or what ever port)
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(`Data-fetcher server:\nEndpoints:\n${getEndpointDefs()}`);
     }
   });
   // handle listening events when the server is ready
@@ -70,24 +90,32 @@ export const server_main = async (server: Server) => {
   // -- HANDLE ERRORS --
   server.on("error", (err) => {
     logBrightRed("ERROR: " + err);
+    if (err.message.includes("EADDRINUSE")) {
+      logW(
+        "WARNING - Address was already in use (check for hanging process on :8081)",
+      );
+    }
   });
   // -- HANDLE SHUTDOWN --
   server.on("close", () => {
-    logBrightRed("SERVER CLOSE ");
+    logBrightRed("SERVER CLOSE");
   });
   // detect terminations
   process.on("SIGINT", () => {
     logBrightyellow("Server terminated by SIGINT");
+    shutdown_server("SIGINT");
   });
   process.on("SIGQUIT", () => {
     logBrightyellow("Server terminated by SIGQUIT");
+    shutdown_server("SIGQUIT");
   });
   process.on("SIGTERM", () => {
     logBrightyellow("Server terminated by SIGTERM");
+    shutdown_server("SIGTERM");
   });
 
   // -- Starts the server  --
-  await server.listen(SERVER_PORT);
+  server.listen(SERVER_PORT);
 
   logE(
     bright(
