@@ -1,12 +1,6 @@
 
 # Data-fetcher (node server)
 
-## Quick reference
-
-1. `npm install` - install dependencies
-2. `npm run build` - build index.js from ts-sources
-3. `npm start` - starts the server by running `node build/index.js`
-
 ## Purpose
 
 Data-fetcher should handle following responsibilities:
@@ -14,7 +8,20 @@ Data-fetcher should handle following responsibilities:
 - **Refreshes** authentication tokens
 - **Saves** fetched new data to file
 
+## Quick reference
 
+1. `npm install` - install dependencies
+2. `npm run build` - build index.js from ts-sources
+3. `npm start` - starts the server by running `node build/index.js`
+
+## Debugging
+
+### find and terminate hanging server node-process
+*(Note: using git-bash - in my win10 - your mileage may vary)*
+
+* `ps -ef` - find processes and PIDs
+* `netstat -ano | grep "LISTENING" | grep ":8081"` - find all listening servers - with port 8081 (last col is PID)
+* `tasklist | findstr "<pid>"` - find what task that PID is
 
 ## Notes & Design
 
@@ -45,3 +52,5 @@ Data-fetcher should handle following responsibilities:
  - D - **Token TTLs** - Read the actual token live time - keep token TTL-data and compare constantly - refresh when about to outlive - or when new request is asked - refresh before the request
 
  -> At start - should just Do **A** - always refresh (works 100% of the time)
+
+ 
