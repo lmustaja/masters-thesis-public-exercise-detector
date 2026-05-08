@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc && echo typescript compile done.",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "lint": "npm run build && ts-node tasks/runLint.ts"
+    "lint": "npm run build & ts-node tasks/before-eslint.ts & npm run pure_eslint",
+    "pure_eslint": "npx eslint"
   },
   "keywords": [
     "server",
@@ -18,8 +19,11 @@
   "license": "ISC",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@eslint/json": "^1.2.0",
     "@types/node": "^25.6.2",
     "eslint": "^10.3.0",
+    "globals": "^17.6.0",
+    "jiti": "^2.7.0",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.59.2"
