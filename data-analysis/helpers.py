@@ -198,8 +198,8 @@ def read_activity_zonesamples_x_y_and_xsecs(month, day):
   return arr_x_zones, arr_y_zones, arr_x_zones_seconds, arr_y_numzones
 
 def read_v4_activity_samples_x_y_and_xsecs(month, day):
-  ACTIVITIES_FILE_NAME="activities_samples.json"
-  with open(f'../data-collection/v4_activities/{month}_{day}_{ACTIVITIES_FILE_NAME}') as f:
+  ACTIVITIES_FILE_NAME="v4_activities.json"
+  with open(f'../data-collection/data/2026-{month}-{day}/{ACTIVITIES_FILE_NAME}') as f:
       d = json.load(f)
       # print(d)
       arr_x = np.zeros((0)) # time values

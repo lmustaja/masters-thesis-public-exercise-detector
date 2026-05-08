@@ -127,15 +127,16 @@ def show_one_date_samples_chart(month, day):
 
   axs.xaxis.set_major_formatter(formatter)
   # axs.plot(raw_hr_x, raw_hr_y)
-  axs.plot(hr_x_5min, hr_y_5min, label="hr")
-  axs.plot(hr_x_5min, hr_y_60min_ravg, label="hr_60min_ravg")
   # axs.plot(raw_act_x, scaled_act_y)
   # axs.plot(azones_x, azones_y_scaled)
   # axs.plot(azones_x_5min, azones_y_5m_scaled, label="azones_5m_scaled")
   axs.plot(azones_x, azones_y_scaled, label="azones_raw_scaled")
-  axs.plot(raw_v4_act_x, v4_mets_y_raw_scaled, label="v4_mets_raw_scaled")
+  axs.plot(raw_v4_act_x, v4_mets_y_raw_scaled, label="v4_mets_raw_scaled", color="#F006")
   # axs.plot(v4_mets_x_5min, v4_mets_y_5m_scaled, label="v4_mets_5m_scaled")
   axs.plot(azones_x_5min, azones_y_120min_ravg_scaled, label="activity_sc_120min_ravg")
+  ## HRs last for better visibility
+  axs.plot(hr_x_5min, hr_y_5min, label="hr")
+  axs.plot(hr_x_5min, hr_y_60min_ravg, label="hr_60min_ravg")
   axs.legend()
 
   # plt.plot(raw_act_x, raw_act_y, scalex=True, scaley=50)
@@ -150,25 +151,29 @@ def show_one_date_samples_chart(month, day):
   
   ## add some custom markers (labels or other notable points in time)
   ## walk START
-  plt.axvline(x=datetime.strptime(f"19:24:00", "%H:%M:%S"), 
-              color='#7717', label="custom1 - 19:20") # yellow
+  # plt.axvline(x=datetime.strptime(f"19:24:00", "%H:%M:%S"), 
+              # color='#7717', label="custom1 - 19:20") # yellow
   # plt.axvline(x=datetime.strptime(f"19:24:00", "%H:%M:%S"), color='#0747', label="walk start") # green
-  plt.axvline(x=datetime.strptime(f"19:28:00", "%H:%M:%S"), color='#0747', label="walk start") # green
+  # plt.axvline(x=datetime.strptime(f"19:28:00", "%H:%M:%S"), color='#0747', label="walk start") # green
   ## walk END
   # plt.axvline(x=datetime.strptime(f"19:43:00", "%H:%M:%S"), color='#7007', label="walk end") # red
   # plt.axvline(x=datetime.strptime(f"19:47:00", "%H:%M:%S"), color='#7007', label="sitting") # red
   # plt.axvline(x=datetime.strptime(f"19:50:00", "%H:%M:%S"), color='#7007', label="hr lowered") # red
-  plt.axvline(x=datetime.strptime(f"19:48:00", "%H:%M:%S"), color='#7007', label="walk end") # red
-  plt.axvline(x=datetime.strptime(f"19:50:00", "%H:%M:%S"), 
-              color='#7717', label="custom2 - 19:50") # yellow
+  # plt.axvline(x=datetime.strptime(f"19:48:00", "%H:%M:%S"), color='#7007', label="walk end") # red
+  # plt.axvline(x=datetime.strptime(f"19:50:00", "%H:%M:%S"), 
+              # color='#7717', label="custom2 - 19:50") # yellow
+  ## may 3rd day light evening walk:
+  plt.axvline(x=datetime.strptime(f"19:02:00", "%H:%M:%S"), color='#7007', label="walk start") # red
+  plt.axvline(x=datetime.strptime(f"19:18:00", "%H:%M:%S"), color='#7007', label="walk end") # red
   
-  plt.legend() # updating custom lines to legend
+  # plt.legend() # updating custom lines to legend
   ## limit to selected hours
-  plt.xlim(left=datetime.strptime(f"16:00:00", "%H:%M:%S"),
-           right=datetime.strptime(f"21:00:00", "%H:%M:%S"))
+  plt.xlim(left=datetime.strptime(f"00:01:00", "%H:%M:%S"),
+           right=datetime.strptime(f"23:59:00", "%H:%M:%S"))
   ## final show command
   plt.show()
 
 ## parameters: month, day
 ## 14th of April - moderate-high level walking, 1.4km
-show_one_date_samples_chart("04", "20")
+## 3rd of May - light level walking, 1.0km - around neighbourhood at 19:02
+show_one_date_samples_chart("05", "01")
