@@ -4,7 +4,9 @@
   "description": "Simple node server for fetching v4 API data, handling authentication and refreshingtokens  and saving data to file",
   "main": "build/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc && echo typescript compile done.",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "npm run build && ts-node tasks/runLint.ts"
   },
   "keywords": [
     "server",
@@ -15,6 +17,11 @@
   "author": "Leevi M",
   "license": "ISC",
   "devDependencies": {
-    "typescript": "^6.0.3"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^25.6.2",
+    "eslint": "^10.3.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.59.2"
   }
 }
