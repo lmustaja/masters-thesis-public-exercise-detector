@@ -35,6 +35,8 @@ import { Response } from "node-fetch";
 // training_targets:read	Allows read access to User's training targets
 // user_subscription:read	Allows read access to User's subscriptions
 
+const LOG_TO_FILE = true;
+
 export type TokenData = {
   access_token: string;
   refresh_token: string;
@@ -61,6 +63,7 @@ export const getAuthorizationValue = () => {
   }
   logE(
     "ERROR: Could not read BASIC_AUTH from .env (add base64-encoded clientId:clientSecret as BASIC_AUTH in .env)",
+    LOG_TO_FILE,
   );
   // add in ".env"-file(in data-fetcher-node root)
   return "Basic <encodedbasicauth>";
@@ -122,13 +125,13 @@ export const onAuthCallback = (req: IncomingMessage) => {
     // then, send token request
     send_token_post_request(async (finallyRes) => {
       const data = await jsonRespToData(finallyRes);
-      logD("token response data = " + JSON.stringify(data));
+      logD("token response data = " + JSON.stringify(data), LOG_TO_FILE);
       const wasSuccess = toTokenData(data);
       // if data has "access_token" - it was succesful
       if (wasSuccess) {
-        logi("token refresh succesful - extracted to tokenData..");
+        logi("token refresh succesful - extracted to tokenData..", LOG_TO_FILE);
       } else {
-        logE("ERROR getting valid tokenData from token-request!");
+        logE("ERROR getting valid tokenData from token-request!", LOG_TO_FILE);
       }
     }, false); // Not a refresh = false
   }
@@ -145,6 +148,7 @@ const getRefreshToken = (): string => {
       "returning inmemory refresh_token... (substr value = " +
         inmemory_tokendata?.refresh_token.substring(5, 15) +
         ")",
+      LOG_TO_FILE,
     );
     return inmemory_tokendata.refresh_token;
   }
@@ -155,12 +159,14 @@ const getRefreshToken = (): string => {
       "returning .env REFRES_TOKEN... (substr value = " +
         env_refresh_token.substring(5, 15) +
         ")",
+      LOG_TO_FILE,
     );
     return env_refresh_token;
   }
   // otherwise, report missing token
   logW(
     "WARNING - no refresh_token found! did you authorize first to get authcode and with it - first tokens?",
+    LOG_TO_FILE,
   );
   return "";
 };
@@ -179,11 +185,13 @@ export const sendTokenRefreshRequest = async (): Promise<boolean> => {
         if (wasSuccess) {
           logi(
             "Successful token-refresh request! Extracted data to tokenData...",
+            LOG_TO_FILE,
           );
           return true;
         } else {
           logE(
             "ERROR getting valid tokenData from token-refresh return-response!",
+            LOG_TO_FILE,
           );
           return false;
         }
@@ -194,6 +202,7 @@ export const sendTokenRefreshRequest = async (): Promise<boolean> => {
   } else {
     logW(
       "WARNING! - no refresh_token found! preventing token request with empty token..",
+      LOG_TO_FILE,
     );
   }
   return false; // by default, was not succesful

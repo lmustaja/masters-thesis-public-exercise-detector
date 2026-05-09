@@ -14,7 +14,7 @@
   - Subtasks:
   - [X] Data-Fetcher (node-server) auth + token refresh handling
   - [X] Data-Fetcher - logging
-  - [ ] Data-Fetcher - logging to file
+  - [X] Data-Fetcher - logging to file
   - [ ] Data-Fetcher - fetching v4 activity data + saving to file
 - [ ] Refine data-collection plan to reflect found issues and refine timeline to match the needs.
 

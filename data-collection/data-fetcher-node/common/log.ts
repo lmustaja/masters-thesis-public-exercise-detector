@@ -5,6 +5,7 @@ import {
   logBrightyellow,
   magenta,
 } from "./colors";
+import { append_to_file } from "./filehandler";
 
 // log-helpers
 export const LOG_NONE = 0;
@@ -31,27 +32,53 @@ export const getTimestamp = (_now = Date.now()): string => {
 export const withTimestamp = (str: string) => {
   return getTimestamp() + " | " + str;
 };
+export const withDef = (def: string, str: string) => {
+  return `[${def}] ${str}`;
+};
+
+export const get_logfile_path = (_now = Date.now()): string => {
+  const fullTimestamp = getTimestamp(_now);
+  const beforeT = fullTimestamp.split("T")[0];
+  const log_file_path = `server/logs/${beforeT}.log`;
+  return log_file_path;
+};
+
+const append_to_log_def = (def: string, str: string) => {
+  append_to_file(get_logfile_path(), withTimestamp(withDef(def, str + "\n")));
+};
 
 // short for log at "info" -level
-export const logi = (str: string) => {
+export const logi = (str: string, log_to_file: boolean = false) => {
   if (logLevelOverride >= LOG_INFOS) {
     console.log(str);
+    if (log_to_file) {
+      append_to_log_def("INFO", str);
+    }
   }
 };
-export const logE = (str: string) => {
+export const logE = (str: string, log_to_file: boolean = false) => {
   if (logLevelOverride >= LOG_ERRORS) {
     logBrightRed(str);
+    if (log_to_file) {
+      append_to_log_def("ERROR", str);
+    }
   }
 };
-export const logW = (str: string) => {
+export const logW = (str: string, log_to_file: boolean = false) => {
   if (logLevelOverride >= LOG_WARNS) {
     logBrightyellow(str);
+    if (log_to_file) {
+      append_to_log_def("WARN", str);
+    }
   }
 };
 
-export const logD = (str: string) => {
+export const logD = (str: string, log_to_file: boolean = false) => {
   if (logLevelOverride >= LOG_DEBUG) {
     console.log(bright(magenta(str)));
+    if (log_to_file) {
+      append_to_log_def("DEBG", str);
+    }
   }
 };
 

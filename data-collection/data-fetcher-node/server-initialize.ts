@@ -1,3 +1,4 @@
+import { logE } from "./common/log";
 import { Errors } from "./types";
 
 import { createServer, Server } from "node:http";
@@ -16,6 +17,7 @@ export const server_initialize = (
     initializationErrors["initialization"] = {
       Fail1: `error creating server: ${serv_err}`,
     };
+    logE("ERROR: could not create server - err: " + serv_err, true);
     return initializationErrors; // early exit
   }
   // Server created

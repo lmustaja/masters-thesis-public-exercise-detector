@@ -5,6 +5,7 @@ import { getAuthorizationValue } from "./server-authentication";
 
 export type OnFinallyCallback = () => void;
 
+const LOG_TO_FILE = true;
 // Just testing node-fetch
 export const fetch_test_1 = (onFinally?: OnFinallyCallback) => {
   // fetching data from localhost:8080 - other server
@@ -49,7 +50,7 @@ export const send_token_post_request = (
   refresh_token?: string,
 ) => {
   // fetching data from localhost:8080 - other server
-  logi(bright(yellow("- SENDING - POST-request to " + tokenUrl)));
+  logi("- SENDING - POST-request to " + tokenUrl, LOG_TO_FILE);
   const url: string = tokenUrl;
   // Define form params
   const params = new URLSearchParams();
@@ -64,14 +65,13 @@ export const send_token_post_request = (
   }
   // params.append("redirect_uri", "")
   if (isRefresh && params.get("refresh_token") === "<undefined>") {
-    logE("ERROR: Refresh token was not given, or was undefined!");
+    logE("ERROR: Refresh token was not given, or was undefined!", LOG_TO_FILE);
     return;
   }
 
-  // TODO: delete these logs
   logBrightRed(
     `auth: (partial)<..${getAuthorizationValue().substring(5, 15)}..>`,
-  );
+  ); // this is ok, not saved to logs
   // logBrightRed(`code: ${params.get("code")}`);
 
   const requestInit: RequestInit = {
@@ -93,12 +93,13 @@ export const send_token_post_request = (
     .catch((reason) => {
       logE(
         "ERROR - error during fetch for url " + url + " . reason: " + reason,
+        LOG_TO_FILE,
       );
     })
     .finally(() => {
-      logD("Request promiseResponse.finally()");
+      logD("Request promiseResponse.finally()", LOG_TO_FILE);
       onFinallyWithRes(response);
     });
 
-  logi(yellow(`token refresh request sent to ${tokenUrl}`));
+  logi(yellow(`token refresh request sent to ${tokenUrl}`), LOG_TO_FILE);
 };

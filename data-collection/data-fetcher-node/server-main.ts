@@ -1,13 +1,6 @@
 import { Server } from "node:http";
-import {
-  bright,
-  cyan,
-  LogBrightCyan,
-  logBrightRed,
-  logBrightyellow,
-  yellow,
-} from "./common/colors";
-import { logE, logW } from "./common/log";
+import { bright, cyan, logBrightyellow, yellow } from "./common/colors";
+import { logE, logi, logW } from "./common/log";
 import { fetch_test_1 } from "./server-fetching";
 import {
   getPartialRefreshToken,
@@ -57,16 +50,17 @@ const getEndpointDefs = () => {
 // server main functionality
 export const server_main = async (server: Server) => {
   logBrightyellow("SERVER-main started");
+  logi("- Server started -", true);
 
   const shutdown_server = (reason_str: string) => {
-    logW("Shutting down server, reason: " + reason_str);
+    logW("Shutting down server, reason: " + reason_str, true);
     server.closeAllConnections();
     server.close();
   };
 
   server.on("request", async (request, res) => {
     const requrl: string = request?.url?.toString() ?? "";
-    logBrightyellow("Received request url: " + requrl);
+    logi("Received request url: " + requrl, true);
     const definedEndpoints = Object.keys(ENDPOINTS);
     if (definedEndpoints.includes(requrl)) {
       res.writeHead(200, { "Content-Type": "application/json" });
@@ -96,6 +90,7 @@ export const server_main = async (server: Server) => {
           },
         );
       } else {
+        logW("WARNING: Unknown request attempt, url = " + requrl, true);
         res.end("ok");
       }
     }
@@ -118,7 +113,7 @@ export const server_main = async (server: Server) => {
   server.on("listening", () => {
     // const interfaces = os.networkInterfaces();
     // Object.keys(interfaces).forEach((dev) => {
-    //   ifaces[dev].forEach((addr) => {
+    //   interfaces[dev].forEach((addr) => {
     //     if (addr.family === "IPv4") {
     //       console.log(`  http://${addr.address}:${port}/`);
     //     } else if (addr.family === "IPv6") {
@@ -130,16 +125,17 @@ export const server_main = async (server: Server) => {
   });
   // -- HANDLE ERRORS --
   server.on("error", (err) => {
-    logBrightRed("ERROR: " + err);
+    logE("ERROR: " + err, true);
     if (err.message.includes("EADDRINUSE")) {
       logW(
         "WARNING - Address was already in use (check for hanging process on :8081)",
+        true,
       );
     }
   });
   // -- HANDLE SHUTDOWN --
   server.on("close", () => {
-    logBrightRed("SERVER CLOSE");
+    logE("SERVER CLOSE", true);
   });
   // detect terminations
   process.on("SIGINT", () => {
@@ -158,7 +154,7 @@ export const server_main = async (server: Server) => {
   // -- Starts the server  --
   server.listen(SERVER_PORT);
 
-  logE(
+  logBrightyellow(
     bright(
       cyan(
         `\nData-Fetcher server started. listening on port ${SERVER_PORT}...\n`,
@@ -169,11 +165,4 @@ export const server_main = async (server: Server) => {
       yellow(`${getEndpointDefs()}`) +
       yellow("...stop server with [ Ctrl-C ]"),
   );
-  const enc_redirect_uri = encodeURIComponent(
-    `http://localhost:${SERVER_PORT}/authcode`,
-  );
-  const obj = {
-    uri: enc_redirect_uri,
-  };
-  LogBrightCyan("encoded redirect_uri = " + JSON.stringify(obj));
 };

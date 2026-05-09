@@ -12,3 +12,4 @@ data-collection/data-fetcher-js/node_modules
 **/node_modules
 data-collection/data-fetcher-node/build
 data-collection/data-fetcher-node/.env
+data-collection/data-fetcher-node/server/logs
