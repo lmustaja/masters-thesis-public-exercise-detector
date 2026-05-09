@@ -1,7 +1,18 @@
 // Test for reading from env file
 
-import { LogFailure, logSuccess } from "../common/log";
+import {
+  get_current_log_level,
+  LOG_INFOS,
+  LogFailure,
+  logSuccess,
+  override_log_level,
+} from "../common/log";
 import { get_env_param, update_env_param } from "../server-update-file";
+import { update_one_test_summary } from "./_suite-tools";
+
+const logLevelBeforeTests = get_current_log_level();
+// set before tests to lower - (we dont want to see debug logs)
+override_log_level(LOG_INFOS);
 
 let assertions_run = 0;
 let assertions_succesful = 0;
@@ -32,12 +43,7 @@ myAssert(
   "TEST_UPDATE param should have value 1234 !! was=" + updated_param,
 );
 
+// return log-level
+override_log_level(logLevelBeforeTests);
 // finally, report successful / total counts
-if (assertions_run > assertions_succesful) {
-  LogFailure("\nTEST FAILURES:");
-  LogFailure(` tests passed ${assertions_succesful}/${assertions_run}`);
-} else {
-  logSuccess(
-    `\nSUCCESS! - tests passed ${assertions_succesful}/${assertions_run}`,
-  );
-}
+update_one_test_summary(assertions_succesful, assertions_run, "read-env-test");

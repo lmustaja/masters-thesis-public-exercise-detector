@@ -5,6 +5,7 @@ import {
 } from "../common/filehandler";
 import { LogFailure, logSuccess, logW } from "../common/log";
 import * as fs from "fs";
+import { update_one_test_summary } from "./_suite-tools";
 
 let assertions_run = 0;
 let assertions_succesful = 0;
@@ -68,15 +69,10 @@ myAssert(
   "Appended file should have old and appended content!",
 );
 
-//
-
-// _------------------------------------
+// ------------------------------------
 // finally, report successful / total counts
-if (assertions_run > assertions_succesful) {
-  LogFailure("\nTEST FAILURES:");
-  LogFailure(` tests passed ${assertions_succesful}/${assertions_run}`);
-} else {
-  logSuccess(
-    `\nSUCCESS! - tests passed ${assertions_succesful}/${assertions_run}`,
-  );
-}
+update_one_test_summary(
+  assertions_succesful,
+  assertions_run,
+  "file-handler-test",
+);

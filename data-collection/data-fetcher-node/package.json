@@ -4,8 +4,9 @@
   "description": "Simple node server for fetching v4 API data, handling authentication and refreshingtokens  and saving data to file",
   "main": "build/index.js",
   "scripts": {
-    "build": "tsc && echo typescript compile done.",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "clean-build": "rimraf build/ && echo 'build/'-folder deleted.",
+    "build": "npm run clean-build && tsc && echo typescript compile done.",
+    "test": "npm run build && node --test",
     "lint": "npm run build && ts-node tasks/before-eslint.ts && npm run pure_eslint && ts-node tasks/post-successful-eslint.ts",
     "lint:fix": "eslint --fix --ext .js,.jsx,.ts,.tsx .",
     "pure_eslint": "npx eslint",

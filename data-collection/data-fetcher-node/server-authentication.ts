@@ -3,7 +3,7 @@
 import { logBrightRed, logBrightyellow } from "./common/colors";
 import { IncomingMessage } from "node:http";
 import { send_token_post_request } from "./server-fetching";
-import { logD, logE, LogFailure, logi, logSuccess, logW } from "./common/log";
+import { logD, logE, logi, logW } from "./common/log";
 import { get_env_param, update_env_param } from "./server-update-file";
 import { Response } from "node-fetch";
 
@@ -126,9 +126,9 @@ export const onAuthCallback = (req: IncomingMessage) => {
       const wasSuccess = toTokenData(data);
       // if data has "access_token" - it was succesful
       if (wasSuccess) {
-        logSuccess("Successful token request! Extracted data to tokenData...");
+        logi("token refresh succesful - extracted to tokenData..");
       } else {
-        LogFailure("ERROR getting valid tokenData from token-request!");
+        logE("ERROR getting valid tokenData from token-request!");
       }
     }, false); // Not a refresh = false
   }
@@ -177,12 +177,12 @@ export const sendTokenRefreshRequest = async (): Promise<boolean> => {
         const wasSuccess = toTokenData(data);
         // if data has "access_token" - it was succesful
         if (wasSuccess) {
-          logSuccess(
+          logi(
             "Successful token-refresh request! Extracted data to tokenData...",
           );
           return true;
         } else {
-          LogFailure(
+          logE(
             "ERROR getting valid tokenData from token-refresh return-response!",
           );
           return false;
