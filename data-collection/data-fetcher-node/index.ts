@@ -1,9 +1,9 @@
 import { Server } from "node:http";
-import { bright, cyan, red } from "./common/colors";
+import { bright, cyan } from "./common/colors";
 import { server_initialize, ServerCreatorCallback } from "./server-initialize";
 import { Errors, ErrorValue } from "./types";
 import { server_main } from "./server-main";
-import { logE, logi, logW } from "./common/log";
+import { logi, logW } from "./common/log";
 
 // index.ts for data-fetcher
 

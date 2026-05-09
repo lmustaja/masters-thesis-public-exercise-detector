@@ -7,6 +7,7 @@ import {
   yellow,
 } from "./common/colors";
 import { logE, logW } from "./common/log";
+import { fetch_test_1 } from "./server-fetching";
 
 // --------------------------
 // CONSTANTS
@@ -17,10 +18,11 @@ type Endpoints = {
 };
 // constants
 const SERVER_PORT = 8081;
+const BASE_URL = `http://localhost:${SERVER_PORT}`;
 const ENDPOINTS: Endpoints = {
-  "/hello": "for quick test response - check if server is up",
-  "/shutdown":
-    "for shutting down the server - for easier kill of hanging server",
+  "/hello": `${BASE_URL}/hello - for quick test response - check if server is up`,
+  "/shutdown": `${BASE_URL}/shutdown - for shutting down the server - to kill hanging server`,
+  "/testfetch": `${BASE_URL}/testfetch - test POST to /upload - (ensure mintty is up)`,
 };
 
 // --------------------------
@@ -58,6 +60,9 @@ export const server_main = async (server: Server) => {
       } else if (requrl === "/shutdown") {
         res.end("Ok. Shutting server down..");
         shutdown_server("/shutdown -request");
+      } else if (requrl === "/testfetch") {
+        res.end("Ok. Sending POST request...");
+        fetch_test_1();
       } else {
         res.end("ok");
       }
@@ -67,10 +72,13 @@ export const server_main = async (server: Server) => {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end("ok");
     }
+    // "MAIN" start page - / - show available endpoints
     if (requrl === "/") {
       // just localhost:8081 (or what ever port)
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(`Data-fetcher server:\nEndpoints:\n${getEndpointDefs()}`);
+      res.end(
+        `-- Data-fetcher -server --\n\n${"Endpoints:"}\n${getEndpointDefs()}`,
+      );
     }
   });
   // handle listening events when the server is ready

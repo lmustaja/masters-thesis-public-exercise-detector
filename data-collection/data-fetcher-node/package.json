@@ -7,6 +7,7 @@
     "build": "tsc && echo typescript compile done.",
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "npm run build && ts-node tasks/before-eslint.ts && npm run pure_eslint && ts-node tasks/post-successful-eslint.ts",
+    "lint:fix": "eslint --fix --ext .js,.jsx,.ts,.tsx .",
     "pure_eslint": "npx eslint",
     "start": "npm run build && node build/index.js"
   },
@@ -28,5 +29,8 @@
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.59.2"
+  },
+  "dependencies": {
+    "node-fetch": "^3.3.2"
   }
 }
