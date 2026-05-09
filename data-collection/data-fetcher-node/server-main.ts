@@ -2,15 +2,21 @@ import { Server } from "node:http";
 import {
   bright,
   cyan,
+  LogBrightCyan,
   logBrightRed,
   logBrightyellow,
   yellow,
 } from "./common/colors";
 import { logE, logW } from "./common/log";
 import { fetch_test_1 } from "./server-fetching";
+import {
+  getPartialRefreshToken,
+  onAuthCallback,
+  sendTokenRefreshRequest,
+} from "./server-authentication";
 
 // --------------------------
-// CONSTANTS
+// CONSTANTS AND TYPES
 // --------------------------
 // types
 type Endpoints = {
@@ -19,10 +25,20 @@ type Endpoints = {
 // constants
 const SERVER_PORT = 8081;
 const BASE_URL = `http://localhost:${SERVER_PORT}`;
+// ENDPOINTS AND THEIR DEFINITIONS
+const AUTH_CALLBACK_URL = "/authcode"; // not visible endpoint
+const EP = {
+  HELLO: "/hello",
+  SHUTDOWN: "/shutdown",
+  TESTFETCH: "/testfetch",
+  REFRESH: "/refresh_v4_token",
+};
+
 const ENDPOINTS: Endpoints = {
-  "/hello": `${BASE_URL}/hello - for quick test response - check if server is up`,
-  "/shutdown": `${BASE_URL}/shutdown - for shutting down the server - to kill hanging server`,
-  "/testfetch": `${BASE_URL}/testfetch - test POST to /upload - (ensure mintty is up)`,
+  "/hello": `${BASE_URL}${EP.HELLO} - for quick test response - check if server is up`,
+  "/shutdown": `${BASE_URL}${EP.SHUTDOWN} - for shutting down the server - to kill hanging server`,
+  "/testfetch": `${BASE_URL}${EP.TESTFETCH} - test POST to /upload - (ensure mintty is up)`,
+  "/refresh_v4_token": `${BASE_URL}${EP.REFRESH} - refreshes authentication tokens`,
 };
 
 // --------------------------
@@ -48,28 +64,45 @@ export const server_main = async (server: Server) => {
     server.close();
   };
 
-  const AUTH_CALLBACK_URL = "/authcode";
-  server.on("request", (request, res) => {
+  server.on("request", async (request, res) => {
     const requrl: string = request?.url?.toString() ?? "";
     logBrightyellow("Received request url: " + requrl);
     const definedEndpoints = Object.keys(ENDPOINTS);
     if (definedEndpoints.includes(requrl)) {
       res.writeHead(200, { "Content-Type": "application/json" });
-      if (requrl === "/hello") {
+      if (requrl === EP.HELLO) {
         res.end("Hello there!");
-      } else if (requrl === "/shutdown") {
+      } else if (requrl === EP.SHUTDOWN) {
         res.end("Ok. Shutting server down..");
-        shutdown_server("/shutdown -request");
-      } else if (requrl === "/testfetch") {
+        shutdown_server(EP.SHUTDOWN + " -request");
+      } else if (requrl === EP.TESTFETCH) {
         res.end("Ok. Sending POST request...");
         fetch_test_1();
+      } else if (requrl === EP.REFRESH) {
+        const successPromise = sendTokenRefreshRequest();
+        successPromise.then(
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          (_success) => {
+            res.end(
+              "Token refresh succesful! new token: " + getPartialRefreshToken(), // only showing safely part of the token
+            );
+          },
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          (_failure) => {
+            res.end(
+              "Token refresh was unsuccesful.. refresh token: " +
+                getPartialRefreshToken(),
+            );
+          },
+        );
       } else {
         res.end("ok");
       }
     }
-
-    if (request.url == AUTH_CALLBACK_URL) {
+    // authcode redirect should income to localhost://8081/authcode
+    if (request.url?.includes(AUTH_CALLBACK_URL)) {
       res.writeHead(200, { "Content-Type": "application/json" });
+      onAuthCallback(request);
       res.end("ok");
     }
     // "MAIN" start page - / - show available endpoints
@@ -136,4 +169,11 @@ export const server_main = async (server: Server) => {
       yellow(`${getEndpointDefs()}`) +
       yellow("...stop server with [ Ctrl-C ]"),
   );
+  const enc_redirect_uri = encodeURIComponent(
+    `http://localhost:${SERVER_PORT}/authcode`,
+  );
+  const obj = {
+    uri: enc_redirect_uri,
+  };
+  LogBrightCyan("encoded redirect_uri = " + JSON.stringify(obj));
 };

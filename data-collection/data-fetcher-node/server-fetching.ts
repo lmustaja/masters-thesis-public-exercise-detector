@@ -1,10 +1,8 @@
-import fetch, { RequestInit } from "node-fetch";
-import { logi } from "./common/log";
-import { bright, yellow } from "./common/colors";
+import fetch, { RequestInit, Response } from "node-fetch";
+import { logD, logE, logi } from "./common/log";
+import { bright, logBrightRed, yellow } from "./common/colors";
+import { getAuthorizationValue } from "./server-authentication";
 
-//
-
-//
 export type OnFinallyCallback = () => void;
 
 // Just testing node-fetch
@@ -40,4 +38,67 @@ export const fetch_test_1 = (onFinally?: OnFinallyCallback) => {
     });
 
   logi("end of fetch_test_1 function.");
+};
+
+const tokenUrl = "https://auth.polar.com/oauth/token";
+export type OnFinallyCallbackWithResponse = (res: Response) => void;
+// Common token POST request - for both first time authentication and token refresh
+export const send_token_post_request = (
+  onFinallyWithRes: OnFinallyCallbackWithResponse,
+  isRefresh: boolean,
+  refresh_token?: string,
+) => {
+  // fetching data from localhost:8080 - other server
+  logi(bright(yellow("- SENDING - POST-request to " + tokenUrl)));
+  const url: string = tokenUrl;
+  // Define form params
+  const params = new URLSearchParams();
+  params.append(
+    "grant_type",
+    isRefresh ? "refresh_token" : "authorization_code",
+  );
+  if (isRefresh) {
+    params.append("refresh_token", refresh_token ?? "<undefined>");
+  } else {
+    params.append("code", process.env.AUTH_CODE ?? "rKCTUD");
+  }
+  // params.append("redirect_uri", "")
+  if (isRefresh && params.get("refresh_token") === "<undefined>") {
+    logE("ERROR: Refresh token was not given, or was undefined!");
+    return;
+  }
+
+  // TODO: delete these logs
+  logBrightRed(
+    `auth: (partial)<..${getAuthorizationValue().substring(5, 15)}..>`,
+  );
+  // logBrightRed(`code: ${params.get("code")}`);
+
+  const requestInit: RequestInit = {
+    method: "post",
+    body: params,
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Authorization: `${getAuthorizationValue()}`,
+    },
+  };
+  const promiseResponse = fetch(url, requestInit);
+  let response: Response;
+  promiseResponse
+    .then((res) => {
+      response = res;
+      // console.log("res.headers = ", JSON.stringify(res.headers));
+      // console.log("res.body = ", JSON.stringify(res.body));
+    })
+    .catch((reason) => {
+      logE(
+        "ERROR - error during fetch for url " + url + " . reason: " + reason,
+      );
+    })
+    .finally(() => {
+      logD("Request promiseResponse.finally()");
+      onFinallyWithRes(response);
+    });
+
+  logi(yellow(`token refresh request sent to ${tokenUrl}`));
 };
