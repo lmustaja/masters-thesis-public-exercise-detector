@@ -10,7 +10,8 @@
     "lint:fix": "eslint --fix --ext .js,.jsx,.ts,.tsx .",
     "pure_eslint": "npx eslint",
     "start": "npm run build && node build/index.js",
-    "read-env": "npm run build && ts-node tests/read-env-test.ts"
+    "read-env": "npm run build && ts-node tests/read-env-test.ts",
+    "file-handler-tests": "npm run build && ts-node tests/file-handler-test.ts"
   },
   "keywords": [
     "server",

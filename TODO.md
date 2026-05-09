@@ -11,6 +11,11 @@
 - [X] FINALIZE: Data collection plan and strategy (including data sources, collection methods, and storage solutions)
 - [X] Do quick mid-collection analysis - is the data sufficient, can v4 data be more precise? -> result: yes, should collect v4 mets at least.
 - [ ] Do scripts for v4 API data collection (mets + ppi? what else?)
+  - Subtasks:
+  - [X] Data-Fetcher (node-server) auth + token refresh handling
+  - [X] Data-Fetcher - logging
+  - [ ] Data-Fetcher - logging to file
+  - [ ] Data-Fetcher - fetching v4 activity data + saving to file
 - [ ] Refine data-collection plan to reflect found issues and refine timeline to match the needs.
 
 ## Smaller points
