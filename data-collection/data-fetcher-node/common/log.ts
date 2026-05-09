@@ -42,3 +42,8 @@ export const logSuccess = (str: string) => {
     LogBrightGreen(str);
   }
 };
+export const LogFailure = (str: string) => {
+  if (CURRENT_LOG_LEVEL >= LOG_NONE) {
+    logBrightRed(str);
+  }
+};
