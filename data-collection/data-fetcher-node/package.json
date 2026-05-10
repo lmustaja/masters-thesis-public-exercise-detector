@@ -12,7 +12,7 @@
     "pure_eslint": "npx eslint",
     "dry-start": "npm run build && ts-node tasks/before-server-start.ts",
     "start": "npm run build && ts-node tasks/before-server-start.ts && node build/index.js",
-    "start-auto": "npm run build && ts-node tasks/before-auto-start.ts && npm start",
+    "start-auto": "npm run build && ts-node tasks/before-auto-start.ts && ts-node tasks/before-server-start.ts && node build/index.js",
     "read-env": "npm run build && ts-node tests/read-env-test.ts",
     "file-handler-tests": "npm run build && ts-node tests/file-handler-test.ts",
     "test-v3-fetch": "npm run build && ts-node tasks/test-v3-fetching.ts"
