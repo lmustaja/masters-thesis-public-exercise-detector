@@ -88,9 +88,12 @@ export const server_main = async (server: Server) => {
     if (origin === null || origin === "<unknown>") {
       logW(
         "WARNING - request from unknown origin detected! - preventing answers.",
+        true,
       );
       return; // don't anser to unknown origin requests!
     }
+    // TODO: resolve - now just blocking all
+    return; // not answering to any requests (not actually needed.)
 
     const definedEndpoints = Object.keys(ENDPOINTS);
     if (definedEndpoints.includes(requrl)) {
