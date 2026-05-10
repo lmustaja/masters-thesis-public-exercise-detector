@@ -51,6 +51,7 @@ const getEndpointDefs = () => {
 export const server_main = async (server: Server) => {
   logBrightyellow("SERVER-main started");
   logi("- Server started -", true);
+  let exit_code = 0; // inited as - no failure
 
   // Start regular interval task to log when server is up
   const minutes = 10;
@@ -133,7 +134,7 @@ export const server_main = async (server: Server) => {
     //     }
     //   });
     // });
-    console.log("server listening.. Press CTRL-C to stop the server");
+    logi("- Server listening - (press CTRL-C to stop the server)", true);
   });
   // -- HANDLE ERRORS --
   server.on("error", (err) => {
@@ -143,12 +144,14 @@ export const server_main = async (server: Server) => {
         "WARNING - Address was already in use (check for hanging process on :8081)",
         true,
       );
+      exit_code = 1; // if this causes server to close , exit with code 1 (failure)
     }
   });
   // -- HANDLE SHUTDOWN --
   server.on("close", () => {
     logE("SERVER CLOSE", true);
-    process.exit(1); // TODO: check correct exit code
+    clearInterval(standbyInterval);
+    process.exit(exit_code); // 1=failure, 0=ok
   });
   // detect terminations
   process.on("SIGINT", () => {
