@@ -1,4 +1,4 @@
-import { Server } from "node:http";
+import { IncomingHttpHeaders, IncomingMessage, Server } from "node:http";
 import { bright, cyan, logBrightyellow, yellow } from "./common/colors";
 import { logE, logi, logW } from "./common/log";
 import { fetch_test_1, send_v4_activity_get_request } from "./server-fetching";
@@ -75,9 +75,23 @@ export const server_main = async (server: Server) => {
     server.close();
   };
 
-  server.on("request", async (request, res) => {
+  server.on("request", async (request: IncomingMessage, res) => {
     const requrl: string = request?.url?.toString() ?? "";
+    const headers: IncomingHttpHeaders = request?.headers;
+    const user_agent = headers?.["user-agent"] ?? "<unknown>";
+    const host = headers?.host ?? "<unknown>";
+    const origin = headers?.origin ?? "<unknown>";
     logi("Received request url: " + requrl, true);
+    logi("Received request host: " + host, true);
+    logi("Received request origin: " + origin, true);
+    logi("Received request user-agent: " + user_agent, true);
+    if (origin === null || origin === "<unknown>") {
+      logW(
+        "WARNING - request from unknown origin detected! - preventing answers.",
+      );
+      return; // don't anser to unknown origin requests!
+    }
+
     const definedEndpoints = Object.keys(ENDPOINTS);
     if (definedEndpoints.includes(requrl)) {
       res.writeHead(200, { "Content-Type": "application/json" });
@@ -112,9 +126,10 @@ export const server_main = async (server: Server) => {
         res.end("ok");
       }
     }
+
     // TESTING v4 activity fetch
     // TODO: remove this temporary endpoint (just for first testing)
-    if (requrl?.includes("v4_activity")) {
+    if (requrl?.includes("v4_activity") && origin != null) {
       res.writeHead(200, { "Content-Type": "application/json" });
       const date_str = get_ISO_yesterday();
       const any_sent = send_v4_activity_get_request(date_str);
