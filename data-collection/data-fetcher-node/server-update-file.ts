@@ -9,7 +9,7 @@ export const update_env_param = (key: string, value: string): boolean => {
 
   if (fs.existsSync(ENV_PATH)) {
     const content = fs.readFileSync(ENV_PATH, { encoding: "utf8" });
-    logD("env file content: " + content);
+    // logD("env file content: " + content);
     let new_content = "";
     let existing_param_found = false;
     const lines = content.split("\n");
@@ -39,9 +39,10 @@ export const update_env_param = (key: string, value: string): boolean => {
     }
     logD("Writing replaced .env content..");
     fs.writeFileSync(ENV_PATH, new_content);
+    logD(".env content written.");
     return true; //succesful write
   } else {
-    logE("ERROR: could not find file " + ENV_PATH);
+    logE("ERROR: could not find file " + ENV_PATH, true);
   }
   return false;
 };
