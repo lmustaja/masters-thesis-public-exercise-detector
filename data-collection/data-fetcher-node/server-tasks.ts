@@ -28,6 +28,7 @@ export const check_and_fetch_previous_v4_activities = async () => {
           "server task quick-terminated, reason: checked already today, no need to check again.",
         ),
       ),
+      true,
     );
     return Promise.resolve();
   }
@@ -62,6 +63,7 @@ export const check_and_fetch_previous_v4_activities = async () => {
           "- No missing fetched v4_activities detected in last 30 days, all ok.",
         ),
       ),
+      true,
     );
   }
   // lastly - save "last fetched" timestamp, so we can prevent unnecessary file-reading
