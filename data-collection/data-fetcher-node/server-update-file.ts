@@ -77,6 +77,6 @@ export const get_env_param_or_null = (param: string): string | null => {
     return null;
   }
 
-  logD("param value: " + value);
+  // logD("param value: " + value); // reduced excessive loggin - enable for token debugging
   return value;
 };

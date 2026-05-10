@@ -5,7 +5,7 @@ import { IncomingMessage } from "node:http";
 import { send_token_post_request } from "./server-fetching";
 import { logD, logE, logi, logW } from "./common/log";
 import { get_env_param, update_env_param } from "./server-update-file";
-import { Response } from "node-fetch";
+import { jsonRespToData } from "./common/requests";
 
 // Initialize authorization via browser - going to:
 // https://auth.polar.com/oauth/authorize?client_id={{clientId}}&response_type=code&scope=activity:read,profile:read
@@ -55,7 +55,7 @@ let inmemory_tokendata: TokenData = {
   scope: "",
 };
 
-export const getAuthorizationValue = () => {
+export const getBasicAuthorizationValue = () => {
   // using Basic-authorization
   const basic_auth_value = get_env_param("BASIC_AUTH");
   if (basic_auth_value !== null) {
@@ -69,16 +69,13 @@ export const getAuthorizationValue = () => {
   return "Basic <encodedbasicauth>";
 };
 
-const asRecord = (data: unknown): Record<string, string> => {
-  return data as Record<string, string>;
-};
-
-const jsonRespToData = async (
-  resp: Response,
-): Promise<Record<string, string>> => {
-  const jsondata = await resp.json();
-  const data: Record<string, string> = asRecord(jsondata);
-  return data;
+export const getAccessTokenAuthorization = (): string => {
+  const access_token_auth_value = get_env_param("ACCESS_TOKEN");
+  if (access_token_auth_value !== null) {
+    return "Bearer " + access_token_auth_value;
+  }
+  logE("ERROR: Could not read ACCESS_TOKEN from .env !!", true);
+  return "NOT AVAILABLE";
 };
 
 const toTokenData = (data: Record<string, string>): boolean => {
@@ -174,36 +171,47 @@ const getRefreshToken = (): string => {
 export const sendTokenRefreshRequest = async (): Promise<boolean> => {
   const IS_REFRESH = true;
   const refresh_token = getRefreshToken();
-  if (refresh_token.length > 1) {
-    send_token_post_request(
-      async (finallyRes) => {
-        logi("got response from token refresh -request..");
-        const data = await jsonRespToData(finallyRes);
-        logD("token response data = " + JSON.stringify(data));
-        const wasSuccess = toTokenData(data);
-        // if data has "access_token" - it was succesful
-        if (wasSuccess) {
-          logi(
-            "Successful token-refresh request! Extracted data to tokenData...",
-            LOG_TO_FILE,
-          );
-          return true;
-        } else {
-          logE(
-            "ERROR getting valid tokenData from token-refresh return-response!",
-            LOG_TO_FILE,
-          );
-          return false;
-        }
-      },
-      IS_REFRESH,
-      getRefreshToken(),
-    );
-  } else {
-    logW(
-      "WARNING! - no refresh_token found! preventing token request with empty token..",
-      LOG_TO_FILE,
-    );
-  }
-  return false; // by default, was not succesful
+  const executor = (
+    onSuccess: (val: boolean) => void,
+    onFailure: (reason: string) => void,
+  ) => {
+    // executor code
+    if (refresh_token.length > 1) {
+      send_token_post_request(
+        async (finallyRes) => {
+          logi("got response from token refresh -request..");
+          const data = await jsonRespToData(finallyRes);
+          logD("token response data = " + JSON.stringify(data));
+          const wasSuccess = toTokenData(data);
+          // if data has "access_token" - it was succesful
+          if (wasSuccess) {
+            logi(
+              "Successful token-refresh request! Extracted data to tokenData...",
+              LOG_TO_FILE,
+            );
+            onSuccess(wasSuccess);
+          } else {
+            logE(
+              "ERROR getting valid tokenData from token-refresh return-response!",
+              LOG_TO_FILE,
+            );
+            onFailure(
+              "Error getting valid tokenData from token-refresh return response..",
+            );
+          }
+        },
+        IS_REFRESH,
+        getRefreshToken(),
+      );
+    } else {
+      logW(
+        "WARNING! - no refresh_token found! preventing token request with empty token..",
+        LOG_TO_FILE,
+      );
+      onFailure("No refresh token found! request prevented.");
+    }
+  };
+  const promise = new Promise(executor);
+
+  return promise; // return promise with executor
 };

@@ -1,12 +1,13 @@
 import { Server } from "node:http";
 import { bright, cyan, logBrightyellow, yellow } from "./common/colors";
 import { logE, logi, logW } from "./common/log";
-import { fetch_test_1 } from "./server-fetching";
+import { fetch_test_1, send_v4_activity_get_request } from "./server-fetching";
 import {
   getPartialRefreshToken,
   onAuthCallback,
   sendTokenRefreshRequest,
 } from "./server-authentication";
+import { get_ISO_today } from "./common/dates";
 
 // --------------------------
 // CONSTANTS AND TYPES
@@ -94,11 +95,12 @@ export const server_main = async (server: Server) => {
               "Token refresh succesful! new token: " + getPartialRefreshToken(), // only showing safely part of the token
             );
           },
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          (_failure) => {
+          (failure_reason) => {
             res.end(
               "Token refresh was unsuccesful.. refresh token: " +
-                getPartialRefreshToken(),
+                getPartialRefreshToken() +
+                ". Reason = " +
+                failure_reason,
             );
           },
         );
@@ -107,6 +109,33 @@ export const server_main = async (server: Server) => {
         res.end("ok");
       }
     }
+    // TESTING v4 activity fetch
+    // TODO: remove this temporary endpoint (just for first testing)
+    if (requrl?.includes("v4_activity")) {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      const date_str = get_ISO_today();
+      const any_sent = send_v4_activity_get_request(date_str);
+      if (any_sent) {
+        logi(
+          "send_v4_activity_get_request - called and some request sent.",
+          true,
+        );
+      } else {
+        logE(
+          "send_v4_activity_get_request - called and REPORTED NO REQUEST SENT!!?.",
+          true,
+        );
+      }
+      res.end(
+        "ok. Started v4 activity fetch request chain with date: " +
+          date_str +
+          " and " +
+          (any_sent
+            ? "first request succesfully sent"
+            : "HAD ERRORS! - no request sent!"),
+      );
+    }
+
     // authcode redirect should income to localhost://8081/authcode
     if (request.url?.includes(AUTH_CALLBACK_URL)) {
       res.writeHead(200, { "Content-Type": "application/json" });

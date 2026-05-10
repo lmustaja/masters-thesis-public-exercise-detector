@@ -1,7 +1,13 @@
 import fetch, { RequestInit, Response } from "node-fetch";
-import { logD, logE, logi } from "./common/log";
+import { logD, logE, logi, logW } from "./common/log";
 import { bright, logBrightRed, yellow } from "./common/colors";
-import { getAuthorizationValue } from "./server-authentication";
+import {
+  getAccessTokenAuthorization,
+  getBasicAuthorizationValue,
+  sendTokenRefreshRequest,
+} from "./server-authentication";
+import { validate_date_str } from "./common/validate";
+import { jsonRespToData } from "./common/requests";
 
 export type OnFinallyCallback = () => void;
 
@@ -70,7 +76,7 @@ export const send_token_post_request = (
   }
 
   logBrightRed(
-    `auth: (partial)<..${getAuthorizationValue().substring(5, 15)}..>`,
+    `auth: (partial)<..${getBasicAuthorizationValue().substring(5, 15)}..>`,
   ); // this is ok, not saved to logs
   // logBrightRed(`code: ${params.get("code")}`);
 
@@ -79,7 +85,7 @@ export const send_token_post_request = (
     body: params,
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      Authorization: `${getAuthorizationValue()}`,
+      Authorization: `${getBasicAuthorizationValue()}`,
     },
   };
   const promiseResponse = fetch(url, requestInit);
@@ -102,4 +108,115 @@ export const send_token_post_request = (
     });
 
   logi(yellow(`token refresh request sent to ${tokenUrl}`), LOG_TO_FILE);
+};
+
+// https://www.polaraccesslink.com
+// {{baseUrl}}/v4/data/activity/list?from=2026-04-15&to=2026-04-15&features=samples
+export const send_v4_activity_get_request = (date_str: string) => {
+  logi(
+    yellow(
+      "- Start of: Sending v4_activity request with date_str -function.. (date_str = " +
+        date_str +
+        ")",
+    ),
+  );
+  const isValidDateStr = validate_date_str(date_str);
+  if (!isValidDateStr) {
+    logE(
+      "WARNING: was not valid date_str, not sending v4 activity request.. date_str = " +
+        date_str,
+      true,
+    );
+    return false; // false = no request sent.
+  }
+  // Parameters valid
+
+  // Request flow:
+  // refresh token -> resolve refresh promise -> only then send activity-request if succesful.
+
+  // TODO: Ensure that token is refreshed! - for now, refresh ALWAYS before request
+  sendTokenRefreshRequest().then(
+    (_success) => {
+      logi(
+        "Token refresh was succesful - preparing to send v4_activity fetch request with date_str: " +
+          date_str,
+        true,
+      );
+      // SEND the actual request
+      if (_success) {
+        // token refresh was successful
+        const v4_activity_url = `/v4/data/activity/list?from=${date_str}&to=${date_str}&features=samples`;
+        const promise_response = _send_v4_get(v4_activity_url);
+        if (promise_response == null) {
+          logE("v4_activity get returned null-promise!", true);
+          return;
+        }
+        promise_response
+          .then(async (res) => {
+            logi(
+              "Got response from " + v4_activity_url + ". Parsing next..",
+              true,
+            );
+            logi("res.body = " + JSON.stringify(res?.body));
+            if (res != null) {
+              const data = await jsonRespToData(res);
+              logD("v4 response data = " + JSON.stringify(data));
+            } else {
+              logW("WARNING - v4 response was null!", true);
+            }
+          })
+          .catch((reason) => {
+            logE(
+              "ERROR - error during fetch for url " +
+                v4_activity_url +
+                " . reason: " +
+                reason,
+              true,
+            );
+          });
+        // end of v4 activity request handling..
+      } else {
+        // token refresh _success-parameter was NOT true?!
+        logE(
+          "ERROR: discrepancy! success refresh - BUT _success == false!!",
+          true,
+        );
+      }
+    },
+    (failure_reason) => {
+      logE(
+        "ERROR: PREVENTED v4_activity fetch, since there were errors while refreshing token.. failure_reason: " +
+          failure_reason,
+        true,
+      );
+    },
+  );
+  // TODO: end of todo.
+  return true; // some requests sent.
+};
+
+//** Send v4 authorized get request - please ensure token is valid first */
+export const _send_v4_get = (get_url: string) => {
+  const url: string = "https://www.polaraccesslink.com" + get_url;
+  // Validate v4/data request
+  if (!(url.includes("/v4/data") && url.includes("polaraccesslink"))) {
+    logW(
+      "WARNING - v4-get -request did not contain usual characteristics! url was: " +
+        url,
+      true,
+    );
+    return Promise.resolve(null); // preventing further request
+  }
+  // Define request
+  const requestInit: RequestInit = {
+    method: "get",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `${getAccessTokenAuthorization()}`,
+    },
+  };
+  // Sending the actual request!
+  logi("- SENDING - GET-request to " + get_url, LOG_TO_FILE);
+  const promiseResponse = fetch(url, requestInit);
+  return promiseResponse;
 };

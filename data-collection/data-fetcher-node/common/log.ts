@@ -5,6 +5,7 @@ import {
   logBrightyellow,
   magenta,
 } from "./colors";
+import { get_ISO_today, getTimestamp } from "./dates";
 import { append_to_file } from "./filehandler";
 
 // log-helpers
@@ -24,11 +25,6 @@ export const override_log_level = (lvl: number) => {
 };
 export const get_current_log_level = (): number => logLevelOverride;
 
-export const getTimestamp = (_now = Date.now()): string => {
-  const dateISOstr = new Date(_now).toISOString();
-  return dateISOstr;
-};
-
 export const withTimestamp = (str: string) => {
   return getTimestamp() + " | " + str;
 };
@@ -37,9 +33,8 @@ export const withDef = (def: string, str: string) => {
 };
 
 export const get_logfile_path = (_now = Date.now()): string => {
-  const fullTimestamp = getTimestamp(_now);
-  const beforeT = fullTimestamp.split("T")[0];
-  const log_file_path = `server/logs/${beforeT}.log`;
+  const today = get_ISO_today(_now);
+  const log_file_path = `server/logs/${today}.log`;
   return log_file_path;
 };
 

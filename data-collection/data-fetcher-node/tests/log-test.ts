@@ -1,10 +1,5 @@
 import test, { after, describe } from "node:test";
-import {
-  get_logfile_path,
-  getTimestamp,
-  LogFailure,
-  logSuccess,
-} from "../common/log";
+import { get_logfile_path, LogFailure, logSuccess } from "../common/log";
 import { update_one_test_summary } from "./_suite-tools";
 import { fail } from "assert";
 
@@ -25,17 +20,6 @@ describe("log.ts tests", () => {
   after(() => {
     // finally, report successful / total counts
     update_one_test_summary(assertions_succesful, assertions_run, "log-test");
-  });
-
-  test("formats timestamp correctly", () => {
-    const TEST_NOW = 1778347443061; // 20:24 2026-05-09
-    const str = getTimestamp(TEST_NOW);
-
-    console.log("timestamp str = ", str);
-    myAssert(
-      str === "2026-05-09T17:24:03.061Z",
-      "timestamp should format correctly!",
-    );
   });
 
   test("formats log-file path correctly", () => {
