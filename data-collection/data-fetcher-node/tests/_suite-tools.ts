@@ -1,4 +1,4 @@
-import assert from "assert";
+import { fail, ok } from "assert";
 import { LogBrightCyan } from "../common/colors";
 import { LogFailure, logSuccess } from "../common/log";
 
@@ -34,12 +34,13 @@ export const update_one_test_summary = (
       `SUCCESS! ${test_name ?? ""} - tests passed ${succesful}/${tests_total}`,
     );
     success_tests += 1;
+    ok(test_name);
   } else {
     LogFailure("\nTEST FAILURES:");
     LogFailure(
       `FAILURE! ${test_name ?? ""} - tests passed ${succesful}/${tests_total}`,
     );
-    assert.ok(false, "TEST FAILED: -'" + test_name + "'-");
+    fail("TEST FAILED: -'" + test_name + "'-");
     failed_tests += 1;
   }
 };

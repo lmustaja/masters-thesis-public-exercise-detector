@@ -6,7 +6,7 @@ import {
   logSuccess,
 } from "../common/log";
 import { update_one_test_summary } from "./_suite-tools";
-import assert from "assert";
+import { fail } from "assert";
 
 let assertions_run = 0;
 let assertions_succesful = 0;
@@ -17,7 +17,7 @@ const myAssert = (condition: boolean, name?: string) => {
     logSuccess("TEST PASS" + name ? " - " + name : "");
   } else {
     LogFailure("--TEST FAIL!! " + name ? " - " + name : "");
-    assert.ok(false);
+    fail(name);
   }
 };
 

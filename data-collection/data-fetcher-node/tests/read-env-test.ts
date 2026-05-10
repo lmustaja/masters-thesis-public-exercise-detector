@@ -1,5 +1,6 @@
 // Test for reading from env file
 
+import { fail } from "assert";
 import {
   get_current_log_level,
   LOG_INFOS,
@@ -23,6 +24,7 @@ const myAssert = (condition: boolean, name?: string) => {
     logSuccess("TEST PASS" + name ? " - " + name : "");
   } else {
     LogFailure("--TEST FAIL!! " + name ? " - " + name : "");
+    fail(name);
   }
 };
 
