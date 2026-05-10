@@ -195,6 +195,8 @@ export const server_main = async (server: Server) => {
         true,
       );
       exit_code = 1; // if this causes server to close , exit with code 1 (failure)
+      logW("WARNING - Shutting down to prevent unwanted side-effects..");
+      shutdown_server("Address 8081 was already in use. See log for errors.");
     }
   });
   // -- HANDLE SHUTDOWN --
