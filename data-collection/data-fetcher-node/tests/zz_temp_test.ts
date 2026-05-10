@@ -1,5 +1,5 @@
 import test, { after, describe } from "node:test";
-import { LogFailure, logi, logSuccess } from "../common/log";
+import { LogFailure, logSuccess } from "../common/log";
 import { update_one_test_summary } from "./_suite-tools";
 import { fail } from "assert";
 import { bright, green, strip_away_formatting } from "../common/colors";

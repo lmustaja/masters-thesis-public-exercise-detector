@@ -1,11 +1,13 @@
 // server's timed tasks, schedules, etc
 
-import { bright, green, logBrightyellow } from "./common/colors";
-import { get_ISO_day_with_diff_days } from "./common/dates";
+import { bright, cyan, green, logBrightyellow } from "./common/colors";
+import { get_ISO_day_with_diff_days, get_ISO_today } from "./common/dates";
 import { is_file_existing } from "./common/filehandler";
 import { logi, logW } from "./common/log";
 import { send_v4_activity_get_request } from "./server-fetching";
-import { get_env_param } from "./server-update-file";
+import { get_env_param, update_env_param } from "./server-update-file";
+
+const LAST_CHECK_ENV_PARAM = "LAST_CHECK_TASK_EXECUTED";
 
 export const check_and_fetch_previous_v4_activities = async () => {
   logi(
@@ -16,6 +18,21 @@ export const check_and_fetch_previous_v4_activities = async () => {
     ),
     true,
   );
+  // Quick return if recently checked
+  const today_iso = get_ISO_today();
+  const last_checked = get_env_param(LAST_CHECK_ENV_PARAM);
+  if (today_iso === last_checked) {
+    logi(
+      bright(
+        cyan(
+          "server task quick-terminated, reason: checked already today, no need to check again.",
+        ),
+      ),
+    );
+    return Promise.resolve();
+  }
+  // else: continue checking and executing the task
+
   // 1. check what data already exist - put date_str in array
   // NOTE: check last 30 days for now - should be enough for expected server uptime
   const FILE_BASE_PATH = get_env_param("DATA_SAVE_BASE_PATH");
@@ -47,4 +64,7 @@ export const check_and_fetch_previous_v4_activities = async () => {
       ),
     );
   }
+  // lastly - save "last fetched" timestamp, so we can prevent unnecessary file-reading
+  update_env_param(LAST_CHECK_ENV_PARAM, today_iso);
+  return Promise.resolve();
 };
