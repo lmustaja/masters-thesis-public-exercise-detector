@@ -15,7 +15,8 @@
   - [X] Data-Fetcher (node-server) auth + token refresh handling
   - [X] Data-Fetcher - logging
   - [X] Data-Fetcher - logging to file
-  - [ ] Data-Fetcher - fetching v4 activity data + saving to file
+  - [X] Data-Fetcher - fetching v4 activity data + saving to file
+  - [X] Data-Fetcher - fetch also all v3 data (along new v4) + save to file
 - [ ] Refine data-collection plan to reflect found issues and refine timeline to match the needs.
 
 ## Smaller points
