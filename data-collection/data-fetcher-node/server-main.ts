@@ -52,8 +52,20 @@ export const server_main = async (server: Server) => {
   logBrightyellow("SERVER-main started");
   logi("- Server started -", true);
 
+  // Start regular interval task to log when server is up
+  const minutes = 10;
+  const five_minutes_as_ms = 1000 * 60 * minutes;
+  const interval = five_minutes_as_ms;
+
+  const standbyInterval = setInterval(() => {
+    // const now = Date.now(); // uncomment to limit interval max time
+    logi(cyan(`- standby - (${minutes} minute interval)`), true); // for now - lets keep logging standby always
+    // if (now - startTime > 1000) break; // to limit max time
+  }, interval);
+
   const shutdown_server = (reason_str: string) => {
     logW("Shutting down server, reason: " + reason_str, true);
+    clearInterval(standbyInterval);
     server.closeAllConnections();
     server.close();
   };
@@ -136,6 +148,7 @@ export const server_main = async (server: Server) => {
   // -- HANDLE SHUTDOWN --
   server.on("close", () => {
     logE("SERVER CLOSE", true);
+    process.exit(1); // TODO: check correct exit code
   });
   // detect terminations
   process.on("SIGINT", () => {
