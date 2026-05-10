@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 // Simple coloring helpers for better logging
 
 // Formatting
@@ -31,6 +30,19 @@ const MAGENTA = "\x1b[35m";
 const CYAN = "\x1b[36m";
 const WHITE = "\x1b[37m";
 const GRAY = "\x1b[90m";
+
+// prettier-ignore
+export const FORMATTING = [
+  BRIGHT, DIM, UNDERSCORE, BLINK, REVERSE, HIDDEN, END_FORMATTING
+]
+// prettier-ignore
+export const FOREGROUNDS = [
+  BLACK, RED, YELLOW, GREEN, BLUE, MAGENTA, CYAN, WHITE, GRAY
+]
+// prettier-ignore
+export const BACKGROUNDS = [
+  BG_BLACK, BG_RED, BG_YELLOW, BG_GREEN, BG_BLUE, BG_MAGENTA, BG_CYAN, BG_WHITE, BG_GRAY
+]
 
 // Non-color formatters
 export const bright = (str: string) => {
@@ -84,6 +96,24 @@ export const LogBrightCyan = (str: string) => {
 };
 export const LogCyan = (str: string) => {
   console.log(cyan(str));
+};
+
+export const strip_away_formatting = (str: string) => {
+  // strip away all FORMATTING, FOREGROUNDS and BACKGROUNDS
+  let result_str = _remove_all(str, FORMATTING);
+  result_str = _remove_all(result_str, FOREGROUNDS);
+  result_str = _remove_all(result_str, BACKGROUNDS);
+  return result_str;
+};
+
+export const _remove_all = (str: string, all_arr: Array<string>) => {
+  let new_str = String(str);
+  for (const to_rem of all_arr) {
+    if (new_str.includes(to_rem)) {
+      new_str = new_str.replaceAll(to_rem, ""); // replace with empty
+    }
+  }
+  return new_str;
 };
 
 export default {

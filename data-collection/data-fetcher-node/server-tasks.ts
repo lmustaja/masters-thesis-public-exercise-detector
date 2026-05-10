@@ -1,6 +1,6 @@
 // server's timed tasks, schedules, etc
 
-import { logBrightyellow } from "./common/colors";
+import { bright, green, logBrightyellow } from "./common/colors";
 import { get_ISO_day_with_diff_days } from "./common/dates";
 import { is_file_existing } from "./common/filehandler";
 import { logi, logW } from "./common/log";
@@ -9,7 +9,12 @@ import { get_env_param } from "./server-update-file";
 
 export const check_and_fetch_previous_v4_activities = async () => {
   logi(
-    "Running server task: - Check missing v4 activities and fetch them (last 30 days).",
+    bright(
+      green(
+        "Running server task: - Check missing v4 activities and fetch them (last 30 days).",
+      ),
+    ),
+    true,
   );
   // 1. check what data already exist - put date_str in array
   // NOTE: check last 30 days for now - should be enough for expected server uptime
@@ -32,5 +37,14 @@ export const check_and_fetch_previous_v4_activities = async () => {
     logW("Fetching activities for missing date: " + date_s);
     await delay_ms(2000); // - we dont want to bombard the API - fetching with a bit of delay between days
     send_v4_activity_get_request(date_s); // - handles saving to file.
+  }
+  if (missing_activities_for_days.length == 0) {
+    logi(
+      bright(
+        green(
+          "- No missing fetched v4_activities detected in last 30 days, all ok.",
+        ),
+      ),
+    );
   }
 };

@@ -4,6 +4,7 @@ import {
   logBrightRed,
   logBrightyellow,
   magenta,
+  strip_away_formatting,
 } from "./colors";
 import { get_ISO_today, getTimestamp } from "./dates";
 import { append_to_file } from "./filehandler";
@@ -39,7 +40,11 @@ export const get_logfile_path = (_now = Date.now()): string => {
 };
 
 const append_to_log_def = (def: string, str: string) => {
-  append_to_file(get_logfile_path(), withTimestamp(withDef(def, str + "\n")));
+  const cleaned_str = strip_away_formatting(str);
+  append_to_file(
+    get_logfile_path(),
+    withTimestamp(withDef(def, cleaned_str + "\n")),
+  );
 };
 
 // short for log at "info" -level
