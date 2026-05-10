@@ -42,7 +42,9 @@ export const check_and_fetch_previous_v4_activities = async () => {
     const date_str = get_ISO_day_with_diff_days(-i);
     logBrightyellow(date_str); // just for dev console
     // if file existing - expecting it to have full day data- no need to refetch.
-    const full_file_path = FILE_BASE_PATH + "/" + date_str;
+    const v4_activities_filename = "v4_activities.json";
+    const full_file_path =
+      FILE_BASE_PATH + "/" + date_str + "/" + v4_activities_filename;
     const file_exists = is_file_existing(full_file_path);
     if (!file_exists) {
       missing_activities_for_days.push(date_str);
@@ -52,7 +54,7 @@ export const check_and_fetch_previous_v4_activities = async () => {
   const delay_ms = (time_ms: number) =>
     new Promise((resl) => setTimeout(resl, time_ms));
   for (const date_s of missing_activities_for_days) {
-    logW("Fetching activities for missing date: " + date_s);
+    logW("Fetching activities for missing date: " + date_s, true);
     await delay_ms(2000); // - we dont want to bombard the API - fetching with a bit of delay between days
     send_v4_activity_get_request(date_s); // - handles saving to file.
   }
