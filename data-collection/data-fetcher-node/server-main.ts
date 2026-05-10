@@ -9,6 +9,7 @@ import {
 } from "./server-authentication";
 import { get_ISO_yesterday } from "./common/dates";
 import { check_and_fetch_previous_v4_activities } from "./server-tasks";
+import { get_env_param } from "./server-update-file";
 
 // --------------------------
 // CONSTANTS AND TYPES
@@ -49,10 +50,12 @@ const getEndpointDefs = () => {
   return str;
 };
 
+const CURRENT_COMMIT_SHA = "CURRENT_SHA";
 // server main functionality
 export const server_main = async (server: Server) => {
   logBrightyellow("SERVER-main started");
-  logi("- Server started -", true);
+  const cached_commit_sha = get_env_param(CURRENT_COMMIT_SHA);
+  logi("- Server started - commit_sha: " + cached_commit_sha, true);
   let exit_code = 0; // inited as - no failure
 
   // Start regular interval task to log when server is up
@@ -62,7 +65,12 @@ export const server_main = async (server: Server) => {
 
   const standbyInterval = setInterval(() => {
     // const now = Date.now(); // uncomment to limit interval max time
-    logi(cyan(`- standby - (${minutes} minute interval)`), true); // for now - lets keep logging standby always
+    logi(
+      cyan(
+        `- standby - (${minutes} minute interval) commit_sha:${cached_commit_sha}`,
+      ),
+      true,
+    ); // for now - lets keep logging standby always
     // if (now - startTime > 1000) break; // to limit max time
     // Initiate any check-tasks, which can safely be run in 10min interval
     check_and_fetch_previous_v4_activities(); // - SAFE - only fetches if missing.
@@ -201,7 +209,7 @@ export const server_main = async (server: Server) => {
   });
   // -- HANDLE SHUTDOWN --
   server.on("close", () => {
-    logE("SERVER CLOSE", true);
+    logE(`SERVER CLOSE - commit_sha: ${cached_commit_sha}`, true);
     clearInterval(standbyInterval);
     process.exit(exit_code); // 1=failure, 0=ok
   });

@@ -10,6 +10,7 @@ import { is_file_existing } from "./common/filehandler";
 import { logD, logE, logi, logW } from "./common/log";
 import { send_v4_activity_get_request } from "./server-fetching";
 import { get_env_param, update_env_param } from "./server-update-file";
+import { delay_ms } from "./common/timers";
 
 const LAST_CHECK_ENV_PARAM = "LAST_CHECK_TASK_EXECUTED";
 
@@ -55,8 +56,6 @@ export const check_and_fetch_previous_v4_activities = async () => {
     }
   }
   // 2. for each date in array - fetch the data (have 3 sec sleep between each)
-  const delay_ms = (time_ms: number) =>
-    new Promise((resl) => setTimeout(resl, time_ms));
   for (const date_s of missing_activities_for_days) {
     logW("Fetching activities for missing date: " + date_s, true);
     await delay_ms(2000); // - we dont want to bombard the API - fetching with a bit of delay between days
