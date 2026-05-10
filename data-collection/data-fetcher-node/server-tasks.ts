@@ -1,0 +1,36 @@
+// server's timed tasks, schedules, etc
+
+import { logBrightyellow } from "./common/colors";
+import { get_ISO_day_with_diff_days } from "./common/dates";
+import { is_file_existing } from "./common/filehandler";
+import { logi, logW } from "./common/log";
+import { send_v4_activity_get_request } from "./server-fetching";
+import { get_env_param } from "./server-update-file";
+
+export const check_and_fetch_previous_v4_activities = async () => {
+  logi(
+    "Running server task: - Check missing v4 activities and fetch them (last 30 days).",
+  );
+  // 1. check what data already exist - put date_str in array
+  // NOTE: check last 30 days for now - should be enough for expected server uptime
+  const FILE_BASE_PATH = get_env_param("DATA_SAVE_BASE_PATH");
+  const missing_activities_for_days = [];
+  for (let i = 1; i < 30; i++) {
+    const date_str = get_ISO_day_with_diff_days(-i);
+    logBrightyellow(date_str); // just for dev console
+    // if file existing - expecting it to have full day data- no need to refetch.
+    const full_file_path = FILE_BASE_PATH + "/" + date_str;
+    const file_exists = is_file_existing(full_file_path);
+    if (!file_exists) {
+      missing_activities_for_days.push(date_str);
+    }
+  }
+  // 2. for each date in array - fetch the data (have 3 sec sleep between each)
+  const delay_ms = (time_ms: number) =>
+    new Promise((resl) => setTimeout(resl, time_ms));
+  for (const date_s of missing_activities_for_days) {
+    logW("Fetching activities for missing date: " + date_s);
+    await delay_ms(2000); // - we dont want to bombard the API - fetching with a bit of delay between days
+    send_v4_activity_get_request(date_s); // - handles saving to file.
+  }
+};
