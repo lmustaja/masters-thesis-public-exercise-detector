@@ -153,17 +153,7 @@ export const send_v4_activity_get_request = (date_str: string) => {
         }
         promise_response
           .then(async (res) => {
-            logi(
-              "Got response from " + v4_activity_url + ". Parsing next..",
-              true,
-            );
-            logi("res.body = " + JSON.stringify(res?.body));
-            if (res != null) {
-              const data = await jsonRespToData(res);
-              logD("v4 response data = " + JSON.stringify(data));
-            } else {
-              logW("WARNING - v4 response was null!", true);
-            }
+            _handle_v4_activity_response(res, v4_activity_url);
           })
           .catch((reason) => {
             logE(
@@ -219,4 +209,20 @@ export const _send_v4_get = (get_url: string) => {
   logi("- SENDING - GET-request to " + get_url, LOG_TO_FILE);
   const promiseResponse = fetch(url, requestInit);
   return promiseResponse;
+};
+
+const _handle_v4_activity_response = async (
+  res: Response | null,
+  v4_activity_url: string,
+) => {
+  logi("Got response from " + v4_activity_url + ". Parsing next..", true);
+  logi("res.body = " + JSON.stringify(res?.body));
+  if (res != null) {
+    const data = await jsonRespToData(res);
+    logD("v4 response data = " + JSON.stringify(data));
+    // TODO: 2 - save data to file
+    // TODO: 3 - check if file exists already - (instead of pure replace)
+  } else {
+    logW("WARNING - v4 response was null!", true);
+  }
 };

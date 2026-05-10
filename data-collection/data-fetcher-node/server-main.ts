@@ -7,7 +7,7 @@ import {
   onAuthCallback,
   sendTokenRefreshRequest,
 } from "./server-authentication";
-import { get_ISO_today } from "./common/dates";
+import { get_ISO_yesterday } from "./common/dates";
 
 // --------------------------
 // CONSTANTS AND TYPES
@@ -113,7 +113,7 @@ export const server_main = async (server: Server) => {
     // TODO: remove this temporary endpoint (just for first testing)
     if (requrl?.includes("v4_activity")) {
       res.writeHead(200, { "Content-Type": "application/json" });
-      const date_str = get_ISO_today();
+      const date_str = get_ISO_yesterday();
       const any_sent = send_v4_activity_get_request(date_str);
       if (any_sent) {
         logi(
