@@ -8,6 +8,8 @@ import {
 } from "./server-authentication";
 import { validate_date_str } from "./common/validate";
 import { jsonRespToData } from "./common/requests";
+import { replace_file } from "./common/filehandler";
+import { get_env_param } from "./server-update-file";
 
 export type OnFinallyCallback = () => void;
 
@@ -153,7 +155,7 @@ export const send_v4_activity_get_request = (date_str: string) => {
         }
         promise_response
           .then(async (res) => {
-            _handle_v4_activity_response(res, v4_activity_url);
+            _handle_v4_activity_response(res, v4_activity_url, date_str);
           })
           .catch((reason) => {
             logE(
@@ -211,16 +213,21 @@ export const _send_v4_get = (get_url: string) => {
   return promiseResponse;
 };
 
+const BASE_DATA_PATH = get_env_param("DATA_SAVE_BASE_PATH");
 const _handle_v4_activity_response = async (
   res: Response | null,
   v4_activity_url: string,
+  date_str: string,
 ) => {
   logi("Got response from " + v4_activity_url + ". Parsing next..", true);
   logi("res.body = " + JSON.stringify(res?.body));
   if (res != null) {
     const data = await jsonRespToData(res);
-    logD("v4 response data = " + JSON.stringify(data));
-    // TODO: 2 - save data to file
+    const str_data = JSON.stringify(data);
+    logD("v4 response data = " + str_data);
+    const file_name = "v4_activities.json";
+    const filePath = BASE_DATA_PATH + "/" + date_str + "/" + file_name;
+    replace_file(filePath, str_data, true); // Just replacing any existing data file, log_to_file=true
     // TODO: 3 - check if file exists already - (instead of pure replace)
   } else {
     logW("WARNING - v4 response was null!", true);

@@ -1,5 +1,5 @@
 import * as fs from "fs";
-import { logD, logE } from "./log";
+import { logD, logE, logi } from "./log";
 
 /** Appends given content to file (remember to add line-breaks!)
  *
@@ -25,6 +25,32 @@ export const append_to_file = (filepath: string, append_content: string) => {
     success2 = false;
   }
   return success2;
+};
+
+export const replace_file = (
+  filepath: string,
+  file_content: string,
+  log_to_file: boolean = false,
+) => {
+  const ensuring_success = create_file_if_not_existing(filepath);
+  if (!ensuring_success) {
+    logE(
+      "ERROR: Error replacing file - error during ensuring filepath!",
+      log_to_file,
+    );
+    return false;
+  }
+  // Write the file
+  logi(
+    "Writing to file " +
+      filepath +
+      ".. (content length = " +
+      String(file_content.length) +
+      ")",
+    log_to_file,
+  );
+  fs.writeFileSync(filepath, file_content, { encoding: "utf8" });
+  return true;
 };
 
 export const create_file_if_not_existing = (filepath: string) => {
