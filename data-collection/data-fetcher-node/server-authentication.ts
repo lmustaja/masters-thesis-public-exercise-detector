@@ -81,7 +81,7 @@ export const getAccessTokenAuthorization = (): string => {
 };
 
 export const ENV_V4_TOKEN_LAST_REFRESH = "LAST_V4_TOKEN_REFRESH";
-export const ENV_V4_TOKEN_VALID_UNTIL = "V4_EXPIRES_AT_MS";
+export const ENV_V4_TOKEN_VALID_UNTIL = "LAST_V4_EXPIRES_AT_MS";
 const toTokenData = (data: Record<string, string>): boolean => {
   // if data has "access_token" - it was succesful
   if (Object.hasOwn(data, "access_token")) {
