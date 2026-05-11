@@ -173,14 +173,6 @@ export const _send_v4_get = async (
     return Promise.resolve(null); // preventing further request
   }
 
-  // Define request
-  const requestInit: RequestInit = {
-    method: "get",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `${getAccessTokenAuthorization()}`,
-    },
-  };
   // Ensure the v4 token is valid before this request
   const v4_ensured_succesfully = await check_and_refresh_V4_if_needed();
   // Only refreshes if needs refreshing - otherwise instantly returns true promise
@@ -200,6 +192,14 @@ export const _send_v4_get = async (
     LOG_TO_FILE,
   );
   // Sending the actual request!
+  // Define request
+  const requestInit: RequestInit = {
+    method: "get",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `${getAccessTokenAuthorization()}`, // with new token
+    },
+  };
   logi("- SENDING - GET-request to " + get_url, LOG_TO_FILE);
   const promise_response = fetch(url, requestInit);
   return promise_response;
