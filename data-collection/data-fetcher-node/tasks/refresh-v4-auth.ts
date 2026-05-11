@@ -8,7 +8,7 @@ const v4_auth_refresh = () => {
   const authcode_in_env = get_env_param("AUTH_CODE");
   logi("Refreshing auth v4 with auth_code = " + authcode_in_env, true);
   // then send refresh
-  reauth_with_code(authcode_in_env ?? "<>");
+  reauth_with_code(authcode_in_env ?? "<>", false);
 };
 
 v4_auth_refresh();

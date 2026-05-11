@@ -55,10 +55,11 @@ export type OnFinallyCallbackWithResponse = (res: Response) => void;
 export const send_token_post_request = (
   onFinallyWithRes: OnFinallyCallbackWithResponse,
   isRefresh: boolean,
-  refresh_token_or_auth_code?: string,
+  refresh_token_or_auth_code: string,
+  log_to_file: boolean = LOG_TO_FILE,
 ) => {
   // fetching data from localhost:8080 - other server
-  logi("- SENDING - POST-request to " + tokenUrl, LOG_TO_FILE);
+  logi("- SENDING - POST-request to " + tokenUrl, log_to_file);
   const url: string = tokenUrl;
   // Define form params
   const params = new URLSearchParams();
@@ -101,15 +102,15 @@ export const send_token_post_request = (
     .catch((reason) => {
       logE(
         "ERROR - error during fetch for url " + url + " . reason: " + reason,
-        LOG_TO_FILE,
+        log_to_file,
       );
     })
     .finally(() => {
-      logD("Request promiseResponse.finally()", LOG_TO_FILE);
+      logD("Request promiseResponse.finally()", log_to_file);
       onFinallyWithRes(response);
     });
 
-  logi(yellow(`token refresh request sent to ${tokenUrl}`), LOG_TO_FILE);
+  logi(yellow(`token refresh request sent to ${tokenUrl}`), log_to_file);
 };
 
 // https://www.polaraccesslink.com

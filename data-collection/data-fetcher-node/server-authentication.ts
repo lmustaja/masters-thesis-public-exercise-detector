@@ -14,7 +14,7 @@ import { getMilliseconds, getTimestamp } from "./common/dates";
 // TODO: Remove this
 // mine: https://auth.polar.com/oauth/authorize?client_id=YOUR_CLIENT_ID&response_type=code&scope=activity:read&redirect_uri=http://localhost:8081/authcode
 // encoded: https://auth.polar.com/oauth/authorize?client_id=YOUR_CLIENT_ID&response_type=code&scope=activity:read&redirect_uri=http%3A%2F%2Flocalhost%3A8081%2Fauthcode
-// without redirect_uri: https://auth.polar.com/oauth/authorize?client_id=YOUR_CLIENT_ID&response_type=code&scope=activity:read
+// NOTE: without redirect_uri: https://auth.polar.com/oauth/authorize?client_id=YOUR_CLIENT_ID&response_type=code&scope=activity:read
 
 // scopes:
 // Scopes
@@ -129,14 +129,17 @@ export const onAuthCallback = (req: IncomingMessage) => {
   reauth_with_code(authcode ?? "<unknown>");
 };
 
-export const reauth_with_code = (authcode: string) => {
+export const reauth_with_code = (
+  authcode: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
   // do quick validation of the authcode
   if (authcode?.length === 6) {
     // then, send token request
     send_token_post_request(
       async (finallyRes) => {
         const data = await jsonRespToData(finallyRes);
-        logD("token response data = " + JSON.stringify(data), LOG_TO_FILE);
+        logD("token response data = " + JSON.stringify(data), log_to_file);
         const wasSuccess = toTokenData(data);
         // if data has "access_token" - it was successful
         if (wasSuccess) {
@@ -146,33 +149,34 @@ export const reauth_with_code = (authcode: string) => {
                 "v4 reauth - token refresh succesful - extracted to tokenData..",
               ),
             ),
-            LOG_TO_FILE,
+            log_to_file,
           );
         } else {
           logE(
             "ERROR getting valid tokenData from token-request!",
-            LOG_TO_FILE,
+            log_to_file,
           );
         }
       },
-      false,
+      false, // Not a refresh = false
       authcode,
-    ); // Not a refresh = false
+      log_to_file,
+    );
   }
 };
 
 export const getPartialRefreshToken = (): string => {
-  return `<..${getRefreshToken().substring(6, 14)}..>`;
+  return `<..${getRefreshToken(LOG_TO_FILE).substring(6, 14)}..>`;
 };
 
-const getRefreshToken = (): string => {
+const getRefreshToken = (log_to_file: boolean = LOG_TO_FILE): string => {
   // first check the inmemory data
   if (inmemory_tokendata?.refresh_token) {
     logD(
       "returning inmemory refresh_token... (substr value = " +
         inmemory_tokendata?.refresh_token.substring(5, 15) +
         ")",
-      LOG_TO_FILE,
+      log_to_file,
     );
     return inmemory_tokendata.refresh_token;
   }
@@ -183,19 +187,19 @@ const getRefreshToken = (): string => {
       "returning .env REFRES_TOKEN... (substr value = " +
         env_refresh_token.substring(5, 15) +
         ")",
-      LOG_TO_FILE,
+      log_to_file,
     );
     return env_refresh_token;
   }
   // otherwise, report missing token
   logW(
     "WARNING - no refresh_token found! did you authorize first to get authcode and with it - first tokens?",
-    LOG_TO_FILE,
+    log_to_file,
   );
   return "";
 };
 
-export const is_v4_token_still_valid = () => {
+export const is_v4_token_still_valid = (log_to_file: boolean = LOG_TO_FILE) => {
   const current_ms = getMilliseconds();
   const env_valid_until = get_env_param(ENV_V4_TOKEN_VALID_UNTIL);
   if (env_valid_until != null) {
@@ -214,7 +218,7 @@ export const is_v4_token_still_valid = () => {
             `- V4 Token is still valid for another ${valid_minutes} minutes..`,
           ),
         ),
-        true,
+        log_to_file,
       );
       return true;
     }
@@ -224,21 +228,26 @@ export const is_v4_token_still_valid = () => {
   return false;
 };
 
-export const check_and_refresh_V4_if_needed = async (): Promise<boolean> => {
-  logi("- Checking first if v4 token is still valid..", true);
-  if (is_v4_token_still_valid()) {
+export const check_and_refresh_V4_if_needed = async (
+  log_to_file: boolean = LOG_TO_FILE,
+): Promise<boolean> => {
+  logi("- Checking first if v4 token is still valid..", log_to_file);
+  if (is_v4_token_still_valid(log_to_file)) {
     return Promise.resolve(true); // just instant return
   }
   // If token no longer valid, refresh it
-  logi("v4 token needs to be refreshed.. sending v4 token request..", true);
+  logi(
+    "v4 token needs to be refreshed.. sending v4 token request..",
+    log_to_file,
+  );
   const executor = (
     onSuccess: (_success: boolean) => void,
     onFailure: (reason: string) => void,
   ) => {
     // executor code
-    sendTokenRefreshRequest().then(
+    sendTokenRefreshRequest(log_to_file).then(
       (_success) => {
-        logi("v4 Token refresh was succesful", true);
+        logi("v4 Token refresh was succesful", log_to_file);
         // SEND the actual request
         if (_success) {
           // token refresh was successful
@@ -247,7 +256,7 @@ export const check_and_refresh_V4_if_needed = async (): Promise<boolean> => {
           // token refresh _success-parameter was NOT true?!
           logE(
             "ERROR: discrepancy! success refresh - BUT _success == false!!",
-            true,
+            log_to_file,
           );
           onSuccess(false);
         }
@@ -256,7 +265,7 @@ export const check_and_refresh_V4_if_needed = async (): Promise<boolean> => {
         logE(
           "ERROR: there were errors while refreshing token.. failure_reason: " +
             failure_reason,
-          true,
+          log_to_file,
         );
         onFailure(failure_reason);
       },
@@ -266,9 +275,11 @@ export const check_and_refresh_V4_if_needed = async (): Promise<boolean> => {
   return refreshPromise;
 };
 
-export const sendTokenRefreshRequest = async (): Promise<boolean> => {
+export const sendTokenRefreshRequest = async (
+  log_to_file: boolean = LOG_TO_FILE,
+): Promise<boolean> => {
   const IS_REFRESH = true;
-  const refresh_token = getRefreshToken();
+  const refresh_token = getRefreshToken(log_to_file);
   const executor = (
     onSuccess: (val: boolean) => void,
     onFailure: (reason: string) => void,
@@ -277,9 +288,9 @@ export const sendTokenRefreshRequest = async (): Promise<boolean> => {
     if (refresh_token.length > 1) {
       send_token_post_request(
         async (finallyRes) => {
-          logi("got response from token refresh -request..", true);
+          logi("got response from token refresh -request..", log_to_file);
           const data = await jsonRespToData(finallyRes);
-          logD("token response data = " + JSON.stringify(data));
+          logD("token response data = " + JSON.stringify(data), log_to_file);
           const wasSuccess = toTokenData(data);
           // if data has "access_token" - it was succesful
           if (wasSuccess) {
@@ -289,13 +300,13 @@ export const sendTokenRefreshRequest = async (): Promise<boolean> => {
                   "Successful token-refresh request! Extracted data to tokenData...",
                 ),
               ),
-              LOG_TO_FILE,
+              log_to_file,
             );
             onSuccess(wasSuccess);
           } else {
             logE(
               "ERROR getting valid tokenData from token-refresh return-response!",
-              LOG_TO_FILE,
+              log_to_file,
             );
             onFailure(
               "Error getting valid tokenData from token-refresh return response..",
@@ -304,11 +315,12 @@ export const sendTokenRefreshRequest = async (): Promise<boolean> => {
         },
         IS_REFRESH,
         getRefreshToken(),
+        log_to_file,
       );
     } else {
       logW(
         "WARNING! - no refresh_token found! preventing token request with empty token..",
-        LOG_TO_FILE,
+        log_to_file,
       );
       onFailure("No refresh token found! request prevented.");
     }
