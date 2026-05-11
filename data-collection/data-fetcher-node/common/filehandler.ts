@@ -98,7 +98,7 @@ export const is_file_existing = (filepath: string) => {
 };
 
 export const get_file_content = (filepath: string): boolean | string => {
-  if (!is_file_existing) {
+  if (!is_file_existing(filepath)) {
     return false;
   }
   const file_content = fs.readFileSync(filepath, { encoding: "utf8" });
