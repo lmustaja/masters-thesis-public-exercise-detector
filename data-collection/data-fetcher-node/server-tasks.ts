@@ -6,7 +6,7 @@ import {
   get_ISO_today,
   get_ISO_yesterday,
 } from "./common/dates";
-import { is_file_existing } from "./common/filehandler";
+import { get_file_content } from "./common/filehandler";
 import { logD, logE, logi, logW } from "./common/log";
 import { send_v4_activity_get_request } from "./server-fetching";
 import { get_env_param, update_env_param } from "./server-update-file";
@@ -39,22 +39,9 @@ export const check_and_fetch_previous_v4_activities = async () => {
   }
   // else: continue checking and executing the task
 
-  // 1. check what data already exist - put date_str in array
+  // 1. check what data already exist - put date_str in array (in helper)
   // NOTE: check last 30 days for now - should be enough for expected server uptime
-  const FILE_BASE_PATH = get_env_param("DATA_SAVE_BASE_PATH");
-  const missing_activities_for_days = [];
-  for (let i = 1; i < 30; i++) {
-    const date_str = get_ISO_day_with_diff_days(-i);
-    logBrightyellow(date_str); // just for dev console
-    // if file existing - expecting it to have full day data- no need to refetch.
-    const v4_activities_filename = "v4_activities.json";
-    const full_file_path =
-      FILE_BASE_PATH + "/" + date_str + "/" + v4_activities_filename;
-    const file_exists = is_file_existing(full_file_path);
-    if (!file_exists) {
-      missing_activities_for_days.push(date_str);
-    }
-  }
+  const missing_activities_for_days = check_and_list_missing_v4_data();
   // 2. for each date in array - fetch the data (have 3 sec sleep between each)
   for (const date_s of missing_activities_for_days) {
     logW("Fetching activities for missing date: " + date_s, true);
@@ -114,4 +101,41 @@ export const check_and_fetch_previous_v3_activities = (log_to_file = true) => {
   spawned.on("close", (ecode) => {
     logi(cyan("sub-process exited with code " + ecode), log_to_file);
   });
+};
+
+export const get_last_30_iso_dates = (_now = Date.now()) => {
+  const iso_dates = []; // format '2026-05-05'
+  for (let i = 1; i < 30; i++) {
+    const date_str = get_ISO_day_with_diff_days(-i, _now);
+    iso_dates.push(date_str);
+    logBrightyellow(date_str); // just for dev console
+  }
+  return iso_dates;
+};
+
+export const check_and_list_missing_v4_data = (): Array<string> => {
+  const last_30_iso_dates = get_last_30_iso_dates();
+  const days_to_refetch_v4_activities: Array<string> = [];
+  const data_base_path = get_env_param("DATA_SAVE_BASE_PATH");
+  for (const date_str of last_30_iso_dates) {
+    const v4_activities_filename = "v4_activities.json";
+    const full_file_path =
+      data_base_path + "/" + date_str + "/" + v4_activities_filename;
+    const file_content = get_file_content(full_file_path);
+    if (!file_content) {
+      // file doesn't exist
+      days_to_refetch_v4_activities.push(date_str);
+    } else if (
+      // also, if file is almost empty - need to refetch (its ok, check only happens 1 a day)
+      file_content.toString().length < 25
+    ) {
+      // is most likely just empty activity-days, probably because of missed sync - need to refetch
+      days_to_refetch_v4_activities.push(date_str);
+    }
+  }
+  logW(
+    "WARNING: Found dates of missing or incomplete v4 activities data: " +
+      JSON.stringify(days_to_refetch_v4_activities),
+  );
+  return days_to_refetch_v4_activities;
 };
