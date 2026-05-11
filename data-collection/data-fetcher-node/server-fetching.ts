@@ -1,10 +1,10 @@
 import fetch, { RequestInit, Response } from "node-fetch";
 import { logD, logE, logi, logW } from "./common/log";
-import { bright, logBrightRed, yellow } from "./common/colors";
+import { bright, green, logBrightRed, yellow } from "./common/colors";
 import {
+  check_and_refresh_V4_if_needed,
   getAccessTokenAuthorization,
   getBasicAuthorizationValue,
-  sendTokenRefreshRequest,
 } from "./server-authentication";
 import { validate_date_str } from "./common/validate";
 import { jsonRespToData } from "./common/requests";
@@ -55,7 +55,7 @@ export type OnFinallyCallbackWithResponse = (res: Response) => void;
 export const send_token_post_request = (
   onFinallyWithRes: OnFinallyCallbackWithResponse,
   isRefresh: boolean,
-  refresh_token?: string,
+  refresh_token_or_auth_code?: string,
 ) => {
   // fetching data from localhost:8080 - other server
   logi("- SENDING - POST-request to " + tokenUrl, LOG_TO_FILE);
@@ -67,9 +67,9 @@ export const send_token_post_request = (
     isRefresh ? "refresh_token" : "authorization_code",
   );
   if (isRefresh) {
-    params.append("refresh_token", refresh_token ?? "<undefined>");
+    params.append("refresh_token", refresh_token_or_auth_code ?? "<undefined>");
   } else {
-    params.append("code", process.env.AUTH_CODE ?? "rKCTUD");
+    params.append("code", refresh_token_or_auth_code ?? "<unknown>");
   }
   // params.append("redirect_uri", "")
   if (isRefresh && params.get("refresh_token") === "<undefined>") {
@@ -134,71 +134,44 @@ export const send_v4_activity_get_request = (date_str: string) => {
   // Parameters valid
 
   // Request flow:
-  // refresh token -> resolve refresh promise -> only then send activity-request if succesful.
-
-  // TODO: Ensure that token is refreshed! - for now, refresh ALWAYS before request
-  sendTokenRefreshRequest().then(
-    (_success) => {
-      logi(
-        "Token refresh was succesful - preparing to send v4_activity fetch request with date_str: " +
-          date_str,
-        true,
-      );
-      // SEND the actual request
-      if (_success) {
-        // token refresh was successful
-        const v4_activity_url = `/v4/data/activity/list?from=${date_str}&to=${date_str}&features=samples`;
-        const promise_response = _send_v4_get(v4_activity_url);
-        if (promise_response == null) {
-          logE("v4_activity get returned null-promise!", true);
-          return;
-        }
-        promise_response
-          .then(async (res) => {
-            _handle_v4_activity_response(res, v4_activity_url, date_str);
-          })
-          .catch((reason) => {
-            logE(
-              "ERROR - error during fetch for url " +
-                v4_activity_url +
-                " . reason: " +
-                reason,
-              true,
-            );
-          });
-        // end of v4 activity request handling..
-      } else {
-        // token refresh _success-parameter was NOT true?!
-        logE(
-          "ERROR: discrepancy! success refresh - BUT _success == false!!",
-          true,
-        );
-      }
-    },
-    (failure_reason) => {
+  const v4_activity_url = `/v4/data/activity/list?from=${date_str}&to=${date_str}&features=samples`;
+  const promise_response = _send_v4_get(v4_activity_url);
+  if (promise_response == null) {
+    logE("v4_activity get returned null-promise!", true);
+    return false; // no request sent!
+  }
+  promise_response
+    .then(async (res) => {
+      _handle_v4_activity_response(res, v4_activity_url, date_str);
+    })
+    .catch((reason) => {
       logE(
-        "ERROR: PREVENTED v4_activity fetch, since there were errors while refreshing token.. failure_reason: " +
-          failure_reason,
+        "ERROR - error during fetch for url " +
+          v4_activity_url +
+          " . reason: " +
+          reason,
         true,
       );
-    },
-  );
-  // TODO: end of todo.
+    });
+  // end of v4 activity request handling..
   return true; // some requests sent.
 };
 
 //** Send v4 authorized get request - please ensure token is valid first */
-export const _send_v4_get = (get_url: string) => {
+export const _send_v4_get = async (
+  get_url: string,
+): Promise<Response | null> => {
   const url: string = "https://www.polaraccesslink.com" + get_url;
   // Validate v4/data request
   if (!(url.includes("/v4/data") && url.includes("polaraccesslink"))) {
     logW(
       "WARNING - v4-get -request did not contain usual characteristics! url was: " +
         url,
-      true,
+      LOG_TO_FILE,
     );
     return Promise.resolve(null); // preventing further request
   }
+
   // Define request
   const requestInit: RequestInit = {
     method: "get",
@@ -207,10 +180,28 @@ export const _send_v4_get = (get_url: string) => {
       Authorization: `${getAccessTokenAuthorization()}`,
     },
   };
+  // Ensure the v4 token is valid before this request
+  const v4_ensured_succesfully = await check_and_refresh_V4_if_needed();
+  // Only refreshes if needs refreshing - otherwise instantly returns true promise
+  if (!v4_ensured_succesfully) {
+    logE(
+      "ERROR - error during refreshing v4 token for url " + url,
+      LOG_TO_FILE,
+    );
+    return Promise.resolve(null);
+  }
+  // Otherwise - token refresh was successful
+  logi(
+    green(
+      "v4 Token ensured succesfully - preparing to send v4 fetch request, url: " +
+        url,
+    ),
+    LOG_TO_FILE,
+  );
   // Sending the actual request!
   logi("- SENDING - GET-request to " + get_url, LOG_TO_FILE);
-  const promiseResponse = fetch(url, requestInit);
-  return promiseResponse;
+  const promise_response = fetch(url, requestInit);
+  return promise_response;
 };
 
 const BASE_DATA_PATH = get_env_param("DATA_SAVE_BASE_PATH");
@@ -219,16 +210,38 @@ const _handle_v4_activity_response = async (
   v4_activity_url: string,
   date_str: string,
 ) => {
-  logi("Got response from " + v4_activity_url + ". Parsing next..", true);
-  logi("res.body = " + JSON.stringify(res?.body));
+  logi(
+    "Got response from " + v4_activity_url + ". Parsing next..",
+    LOG_TO_FILE,
+  );
+  const respose_status = res?.status ?? -1;
+  const status_success = respose_status == 200;
+  const status_error = respose_status >= 400;
+  const message = `response status: ${respose_status} `;
+  if (status_success) {
+    logi(bright(green(message)), LOG_TO_FILE);
+  } else if (status_error) {
+    logE(message, LOG_TO_FILE);
+  } else {
+    logi(message, LOG_TO_FILE);
+  }
+  // logD("res.body = " + JSON.stringify(res?.body));
   if (res != null) {
-    const data = await jsonRespToData(res);
-    const str_data = JSON.stringify(data);
-    logD("v4 response data = " + str_data);
-    const file_name = "v4_activities.json";
-    const filePath = BASE_DATA_PATH + "/" + date_str + "/" + file_name;
-    replace_file(filePath, str_data, true); // Just replacing any existing data file, log_to_file=true
-    // TODO: 3 - check if file exists already - (instead of pure replace)
+    if (respose_status === 200) {
+      const data = await jsonRespToData(res);
+      const str_data = JSON.stringify(data);
+      logD("v4 response data = " + str_data);
+      const file_name = "v4_activities.json";
+      const filePath = BASE_DATA_PATH + "/" + date_str + "/" + file_name;
+      replace_file(filePath, str_data, true); // Just replacing any existing data file, log_to_file=true
+      // TODO: 3 - check if file exists already - (instead of pure replace)
+    } else {
+      // response status something else
+      logE(
+        "ERROR: received non-200 response! status was: " +
+          String(respose_status),
+      );
+    }
   } else {
     logW("WARNING - v4 response was null!", true);
   }

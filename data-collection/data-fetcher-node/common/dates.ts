@@ -1,3 +1,4 @@
+export const getMilliseconds = (_now = Date.now()): number => _now;
 export const getTimestamp = (_now = Date.now()): string => {
   const dateISOstr = new Date(_now).toISOString();
   return dateISOstr;

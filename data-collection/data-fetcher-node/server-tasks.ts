@@ -73,7 +73,7 @@ export const check_and_fetch_previous_v4_activities = async () => {
   }
   // TODO: Implement better way for v3 trigger - for now, this is sufficient
   // Since v4 fetch happens only for yesterday's data -> can run v3 after it
-  check_and_fetch_previous_v3_activities(true); // fetches yesterday's data.
+  // check_and_fetch_previous_v3_activities(true); // fetches yesterday's data.
   // this is ok, because will only be triggered once - quick-terminate prevents unnecessary runs for v3 too
 
   // lastly - save "last fetched" timestamp, so we can prevent unnecessary file-reading

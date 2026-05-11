@@ -1,5 +1,6 @@
 import * as fs from "fs";
-import { logD, logE, logi } from "./log";
+import { logD, logE, logi, logW } from "./log";
+import { bright, red } from "./colors";
 
 /** Appends given content to file (remember to add line-breaks!)
  *
@@ -49,6 +50,16 @@ export const replace_file = (
       ")",
     log_to_file,
   );
+  if (file_content.length <= 1) {
+    logW(bright(red("WARNING! Trying to save empty file!")), true);
+  } else if (file_content.length <= 30) {
+    logW(
+      bright(
+        `WARNING! Trying to save ALMOST empty file! (file_content.length: ${file_content.length})`,
+      ),
+      true,
+    );
+  }
   fs.writeFileSync(filepath, file_content, { encoding: "utf8" });
   return true;
 };
