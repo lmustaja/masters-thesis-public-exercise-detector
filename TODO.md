@@ -17,6 +17,7 @@
   - [X] Data-Fetcher - logging to file
   - [X] Data-Fetcher - fetching v4 activity data + saving to file
   - [X] Data-Fetcher - fetch also all v3 data (along new v4) + save to file
+  - [ ] FIX: data fetcher /v3/ automatic authentication and data-fetch (without scripts)
 - [ ] Refine data-collection plan to reflect found issues and refine timeline to match the needs.
 
 ## Smaller points
