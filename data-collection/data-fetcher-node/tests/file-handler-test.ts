@@ -1,6 +1,7 @@
 import {
   append_to_file,
   create_file_if_not_existing,
+  get_file_content,
   is_file_existing,
 } from "../common/filehandler";
 import { LogFailure, logSuccess, logW } from "../common/log";
@@ -64,7 +65,7 @@ myAssert(
   success3 === true,
   "Appending to SAME file - function should be successful! (see errors)",
 );
-const content2 = fs.readFileSync(TEST_FILE_PATH_1, { encoding: "utf-8" });
+const content2 = get_file_content(TEST_FILE_PATH_1);
 myAssert(
   content2 ===
     "12345678 - [INFO] - Test log\n99999999 - [DEBG] - some other log\n",

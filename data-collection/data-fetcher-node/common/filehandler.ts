@@ -96,3 +96,11 @@ export const create_file_if_not_existing = (filepath: string) => {
 export const is_file_existing = (filepath: string) => {
   return fs.existsSync(filepath);
 };
+
+export const get_file_content = (filepath: string): boolean | string => {
+  if (!is_file_existing) {
+    return false;
+  }
+  const file_content = fs.readFileSync(filepath, { encoding: "utf8" });
+  return file_content;
+};
