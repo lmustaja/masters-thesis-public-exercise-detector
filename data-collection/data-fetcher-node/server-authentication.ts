@@ -448,3 +448,12 @@ const toV3TokenData = (data: Record<string, string>): boolean => {
   }
   return false; // othwerise failure
 };
+
+export const getV3AccessTokenAuthorization = (): string | boolean => {
+  const access_token_auth_value = get_env_param("V3_ACCESS_TOKEN");
+  if (access_token_auth_value !== null) {
+    return "Bearer " + access_token_auth_value;
+  }
+  logE("ERROR: Could not read V3_ACCESS_TOKEN from .env !!", true);
+  return false;
+};

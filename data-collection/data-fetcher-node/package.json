@@ -18,7 +18,9 @@
     "run-v3-fetch": "npm run build && ts-node tasks/run-v3-fetching-task.ts",
     "reauth-v4": "npm run build && ts-node tasks/refresh-v4-auth.ts",
     "reauth-v3": "npm run build && ts-node tasks/refresh-v3-auth.ts",
-    "check-n-refresh-v4": "npm run build && ts-node tasks/check-and-refresh-v4-if-needed.ts"
+    "check-n-refresh-v4": "npm run build && ts-node tasks/check-and-refresh-v4-if-needed.ts",
+    "register-v3-user": "npm run build && ts-node tasks/register-user.ts",
+    "get-v3-all-yesterday": "npm run build && ts-node tasks/run-fetch-v3-all-for-yesterday.ts"
   },
   "keywords": [
     "server",

@@ -1,10 +1,11 @@
 import fetch, { RequestInit, Response } from "node-fetch";
 import { logD, logE, logi, logW } from "./common/log";
-import { bright, green, logBrightRed, yellow } from "./common/colors";
+import { bright, cyan, green, logBrightRed, yellow } from "./common/colors";
 import {
   check_and_refresh_V4_if_needed,
   getV4AccessTokenAuthorization,
   getBasicAuthorizationValue,
+  getV3AccessTokenAuthorization,
 } from "./server-authentication";
 import { validate_date_str } from "./common/validate";
 import { jsonRespToData } from "./common/requests";
@@ -245,5 +246,239 @@ const _handle_v4_activity_response = async (
     }
   } else {
     logW("WARNING - v4 response was null!", true);
+  }
+};
+
+export const _send_v3_get = async (
+  get_url: string,
+  log_to_file: boolean = LOG_TO_FILE,
+): Promise<Response> => {
+  const url: string = "https://www.polaraccesslink.com" + get_url;
+
+  // Validate v3/ request
+  if (url.includes("/v3/users/") && url.includes("polaraccesslink")) {
+    const v3_access_token_auth = getV3AccessTokenAuthorization();
+    if (!v3_access_token_auth) {
+      return Promise.reject("- v3 access token missing - no request sent.");
+    }
+    // Sending the actual request!
+    // Define request
+    const requestInit: RequestInit = {
+      method: "get",
+      headers: {
+        "Content-Type": "application/xml",
+        Accept: "application/json",
+        Authorization: `${v3_access_token_auth}`, // with v3 access token
+      },
+    };
+    logi("- SENDING - GET-request to " + get_url, log_to_file);
+    const promise_response = fetch(url, requestInit);
+    return promise_response;
+  } else {
+    return Promise.reject("- url was not valid /v3/ url! url =" + url); // else, no request sent, was not valid /v3/ request
+  }
+};
+
+const _handle_v3_response = async (
+  res: Response,
+  v3_url: string,
+  date_str: string,
+  file_name: string,
+  log_it: boolean = LOG_TO_FILE,
+) => {
+  logi(cyan("Got v3 response from " + v3_url + ". Parsing next.."), log_it);
+  const respose_status = res?.status ?? -1;
+  const status_success = respose_status == 200;
+  const status_error = respose_status >= 400;
+  const message = `response status: ${respose_status} `;
+  if (status_success) {
+    logi(bright(green(message)), log_it);
+  } else if (status_error) {
+    logE(message, log_it);
+  } else {
+    logi(message, log_it);
+  }
+  if (res != null) {
+    if (is_success_status(respose_status)) {
+      const data = await jsonRespToData(res);
+      const str_data = JSON.stringify(data);
+      logD("v4 response data = " + str_data);
+      const filePath = BASE_DATA_PATH + "/" + date_str + "/" + file_name;
+      replace_file(filePath, str_data, true); // Just replacing any existing data file, log_to_file=true
+      // TODO: - check if file exists already - (instead of pure replace)
+    } else {
+      // response status something else
+      logD("res.body = " + JSON.stringify(res?.body));
+      logE(
+        "ERROR: received non-200 response! status was: " +
+          String(respose_status),
+      );
+    }
+  } else {
+    logW("WARNING - v3 response was null!", true);
+  }
+};
+
+export const is_success_status = (sta: number): boolean => {
+  if (sta == 200) return true;
+  if (sta == 201) return true;
+  if (sta == 202) return true;
+  if (sta == 203) return true;
+  if (sta == 204) return true;
+  return false;
+};
+
+// # You can also use wget
+// curl -X GET https://www.polaraccesslink.com/v3/users/activities/{date} \
+//   -H 'Accept: application/json' \
+//   -H 'Authorization: Bearer {access-token}'
+// steps	query	boolean	false	include steps samples for activity summary.
+// activity_zones	query	boolean	false	include activity zones samples for activity summary.
+// inactivity_stamps	query	boolean	false	include inactivity stamps for activity summary.
+export const get_v3_activity_for_date = (
+  date_str: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
+  // validate input date
+  const is_valid_date = validate_date_str(date_str);
+  if (is_valid_date) {
+    // send v3 request
+    const v3_url = `/v3/users/activities/${date_str}?steps=true&activity_zones=true&inactivity_stamps=true`;
+    _send_v3_get(v3_url, log_to_file).then(
+      (resp: Response) => {
+        // Got response -> handle it in common handler:
+        _handle_v3_response(
+          resp,
+          v3_url,
+          date_str,
+          "activities.json",
+          log_to_file,
+        );
+      },
+      (reject_reason: string) => {
+        logE(
+          "ERROR: v3 activity fetch for date " +
+            date_str +
+            " failed! reason = " +
+            reject_reason,
+          log_to_file,
+        );
+      },
+    );
+  } else {
+    logE("Given date_str was not valid! was: " + date_str, log_to_file);
+  }
+};
+
+//GET_ENDPOINT="/v3/users/${api_category}/${date}${parameters}"
+export const get_v3_sleep_for_date = (
+  date_str: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
+  const v3_url = `/v3/users/sleep/${date_str}`;
+  const file_name = "sleep";
+  _send_v3_users_request(v3_url, date_str, file_name, log_to_file);
+};
+
+export const get_v3_nightlyrecharge_for_date = (
+  date_str: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
+  const v3_url = `/v3/users/nightly-recharge/${date_str}`;
+  const file_name = "nightly-recharge";
+  _send_v3_users_request(v3_url, date_str, file_name, log_to_file);
+};
+
+export const get_v3_cardioload_for_date = (
+  date_str: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
+  const v3_url = `/v3/users/cardio-load/${date_str}`;
+  const file_name = "cardio-load";
+  _send_v3_users_request(v3_url, date_str, file_name, log_to_file);
+};
+
+export const get_v3_continuousheartrate_for_date = (
+  date_str: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
+  const v3_url = `/v3/users/continuous-heart-rate/${date_str}`;
+  const file_name = "continuous-heart-rate";
+  _send_v3_users_request(v3_url, date_str, file_name, log_to_file);
+};
+
+const _send_v3_users_request = (
+  v3_url: string,
+  date_str: string,
+  filename: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
+  // validate input date
+  const is_valid_date = validate_date_str(date_str);
+  if (is_valid_date) {
+    // send v3 request
+    _send_v3_get(v3_url, log_to_file).then(
+      (resp: Response) => {
+        // Got response -> handle it in common handler:
+        _handle_v3_response(
+          resp,
+          v3_url,
+          date_str,
+          `${filename}.json`,
+          log_to_file,
+        );
+      },
+      (reject_reason: string) => {
+        logE(
+          `ERROR: ${v3_url} fetch for date ` +
+            date_str +
+            " failed! reason = " +
+            reject_reason,
+          log_to_file,
+        );
+      },
+    );
+  } else {
+    logE("Given date_str was not valid! was: " + date_str, log_to_file);
+  }
+};
+
+export const _register_v3_user = async (
+  user_id: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
+  const url: string = "https://www.polaraccesslink.com/v3/users";
+  // Validate v3/ request
+  const v3_access_token_auth = getV3AccessTokenAuthorization();
+  if (!v3_access_token_auth) {
+    logD("- v3 access token missing - no request sent.");
+    // return Promise.reject("- v3 access token missing - no request sent.");
+  }
+  // Sending the actual request!
+  // Define request
+  const body = {
+    "member-id": `${user_id}`,
+  };
+  const requestInit: RequestInit = {
+    method: "post", // NOTE: POST-REQUEST FOR USERS register
+    body: JSON.stringify(body),
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: `${v3_access_token_auth}`, // with v3 access token
+    },
+  };
+  logD("- requestInit: " + JSON.stringify(requestInit));
+  logi("- SENDING - POST-request to /v3/users..", log_to_file);
+  const promise_response = await fetch(url, requestInit);
+  if (promise_response != null) {
+    logD("promise_response.body = " + JSON.stringify(promise_response.body));
+    _handle_v3_response(
+      promise_response,
+      "/v3/users",
+      "2026-05-12",
+      "test_file",
+      true,
+    );
   }
 };
