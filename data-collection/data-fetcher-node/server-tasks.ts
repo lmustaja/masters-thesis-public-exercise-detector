@@ -8,7 +8,14 @@ import {
 } from "./common/dates";
 import { get_file_content } from "./common/filehandler";
 import { logD, logE, logi, logW } from "./common/log";
-import { send_v4_activity_get_request } from "./server-fetching";
+import {
+  get_v3_activity_for_date,
+  get_v3_cardioload_for_date,
+  get_v3_continuousheartrate_for_date,
+  get_v3_nightlyrecharge_for_date,
+  get_v3_sleep_for_date,
+  send_v4_activity_get_request,
+} from "./server-fetching";
 import { get_env_param, update_env_param } from "./server-update-file";
 import { delay_ms } from "./common/timers";
 
@@ -60,7 +67,7 @@ export const check_and_fetch_previous_v4_activities = async () => {
   }
   // TODO: Implement better way for v3 trigger - for now, this is sufficient
   // Since v4 fetch happens only for yesterday's data -> can run v3 after it
-  // check_and_fetch_previous_v3_activities(true); // fetches yesterday's data.
+  fetch_all_basic_v3_data_for_yesterday(); // fetches yesterday's v3 data.
   // this is ok, because will only be triggered once - quick-terminate prevents unnecessary runs for v3 too
 
   // lastly - save "last fetched" timestamp, so we can prevent unnecessary file-reading
@@ -68,9 +75,21 @@ export const check_and_fetch_previous_v4_activities = async () => {
   return Promise.resolve();
 };
 
+export const fetch_all_basic_v3_data_for_yesterday = () => {
+  const yesterday_iso_str = get_ISO_yesterday();
+  const logging = true;
+  get_v3_activity_for_date(yesterday_iso_str, logging);
+  get_v3_continuousheartrate_for_date(yesterday_iso_str, logging);
+  get_v3_sleep_for_date(yesterday_iso_str, logging);
+  get_v3_nightlyrecharge_for_date(yesterday_iso_str, logging);
+  get_v3_cardioload_for_date(yesterday_iso_str, logging);
+};
+
 /** Fetch all other v3 data */
 const V3_SCRIPTS_PATH_ENV = "V3_SCRIPTS_PATH";
-export const check_and_fetch_previous_v3_activities = (log_to_file = true) => {
+export const check_and_fetch_previous_v3_activities_with_scripts = (
+  log_to_file = true,
+) => {
   const date_str = get_ISO_yesterday();
   logi(
     bright(
