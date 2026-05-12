@@ -339,35 +339,9 @@ export const get_v3_activity_for_date = (
   date_str: string,
   log_to_file: boolean = LOG_TO_FILE,
 ) => {
-  // validate input date
-  const is_valid_date = validate_date_str(date_str);
-  if (is_valid_date) {
-    // send v3 request
-    const v3_url = `/v3/users/activities/${date_str}?steps=true&activity_zones=true&inactivity_stamps=true`;
-    _send_v3_get(v3_url, log_to_file).then(
-      (resp: Response) => {
-        // Got response -> handle it in common handler:
-        _handle_v3_response(
-          resp,
-          v3_url,
-          date_str,
-          "activities.json",
-          log_to_file,
-        );
-      },
-      (reject_reason: string) => {
-        logE(
-          "ERROR: v3 activity fetch for date " +
-            date_str +
-            " failed! reason = " +
-            reject_reason,
-          log_to_file,
-        );
-      },
-    );
-  } else {
-    logE("Given date_str was not valid! was: " + date_str, log_to_file);
-  }
+  const v3_url = `/v3/users/activities/${date_str}?steps=true&activity_zones=true&inactivity_stamps=true`;
+  const file_name = "activities";
+  _send_v3_users_request(v3_url, date_str, file_name, log_to_file);
 };
 
 //GET_ENDPOINT="/v3/users/${api_category}/${date}${parameters}"
