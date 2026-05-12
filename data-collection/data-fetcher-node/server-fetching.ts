@@ -3,7 +3,7 @@ import { logD, logE, logi, logW } from "./common/log";
 import { bright, green, logBrightRed, yellow } from "./common/colors";
 import {
   check_and_refresh_V4_if_needed,
-  getAccessTokenAuthorization,
+  getV4AccessTokenAuthorization,
   getBasicAuthorizationValue,
 } from "./server-authentication";
 import { validate_date_str } from "./common/validate";
@@ -52,7 +52,7 @@ export const fetch_test_1 = (onFinally?: OnFinallyCallback) => {
 const tokenUrl = "https://auth.polar.com/oauth/token";
 export type OnFinallyCallbackWithResponse = (res: Response) => void;
 // Common token POST request - for both first time authentication and token refresh
-export const send_token_post_request = (
+export const send_v4_token_post_request = (
   onFinallyWithRes: OnFinallyCallbackWithResponse,
   isRefresh: boolean,
   refresh_token_or_auth_code: string,
@@ -197,7 +197,7 @@ export const _send_v4_get = async (
     method: "get",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `${getAccessTokenAuthorization()}`, // with new token
+      Authorization: `${getV4AccessTokenAuthorization()}`, // with new token
     },
   };
   logi("- SENDING - GET-request to " + get_url, LOG_TO_FILE);

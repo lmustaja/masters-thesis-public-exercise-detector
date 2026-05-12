@@ -2,10 +2,10 @@
 
 import { bright, green, logBrightRed, logBrightyellow } from "./common/colors";
 import { IncomingMessage } from "node:http";
-import { send_token_post_request } from "./server-fetching";
+import { send_v4_token_post_request } from "./server-fetching";
 import { logD, logE, logi, logW } from "./common/log";
 import { get_env_param, update_env_param } from "./server-update-file";
-import { jsonRespToData } from "./common/requests";
+import { jsonRespToData, jsonRespToDataV3 } from "./common/requests";
 import { getMilliseconds, getTimestamp } from "./common/dates";
 
 // Initialize authorization via browser - going to:
@@ -48,6 +48,14 @@ export type TokenData = {
   refresh_after_ms?: number;
 };
 
+export type TokenDataV3 = {
+  access_token: string;
+  token_type: string;
+  expires_in: string;
+  x_user_id: string;
+  refresh_after_ms?: number;
+};
+
 let inmemory_tokendata: TokenData = {
   access_token: "",
   refresh_token: "",
@@ -71,7 +79,7 @@ export const getBasicAuthorizationValue = () => {
   return "Basic <encodedbasicauth>";
 };
 
-export const getAccessTokenAuthorization = (): string => {
+export const getV4AccessTokenAuthorization = (): string => {
   const access_token_auth_value = get_env_param("ACCESS_TOKEN");
   if (access_token_auth_value !== null) {
     return "Bearer " + access_token_auth_value;
@@ -82,7 +90,7 @@ export const getAccessTokenAuthorization = (): string => {
 
 export const ENV_V4_TOKEN_LAST_REFRESH = "LAST_V4_TOKEN_REFRESH";
 export const ENV_V4_TOKEN_VALID_UNTIL = "LAST_V4_EXPIRES_AT_MS";
-const toTokenData = (data: Record<string, string>): boolean => {
+const toV4TokenData = (data: Record<string, string>): boolean => {
   // if data has "access_token" - it was succesful
   if (Object.hasOwn(data, "access_token")) {
     logD("valid token-data.. Extracting data to tokenData...");
@@ -114,7 +122,7 @@ const toTokenData = (data: Record<string, string>): boolean => {
 
 // NOTE: Deprecated - callback which server would receive, but v4 api sents to localhost/
 // without correct port -> unusable directly.
-export const onAuthCallback = (req: IncomingMessage) => {
+export const onV4AuthCallback = (req: IncomingMessage) => {
   // no need to handle response here, handled in server-main.ts
 
   // Just printing the request url and body for now.
@@ -126,21 +134,21 @@ export const onAuthCallback = (req: IncomingMessage) => {
   logBrightRed("picked authcode: " + authcode);
   // save auth token to .env
   update_env_param("AUTH_CODE", authcode ?? "");
-  reauth_with_code(authcode ?? "<unknown>");
+  reauth_v4_with_code(authcode ?? "<unknown>");
 };
 
-export const reauth_with_code = (
+export const reauth_v4_with_code = (
   authcode: string,
   log_to_file: boolean = LOG_TO_FILE,
 ) => {
   // do quick validation of the authcode
   if (authcode?.length === 6) {
     // then, send token request
-    send_token_post_request(
+    send_v4_token_post_request(
       async (finallyRes) => {
         const data = await jsonRespToData(finallyRes);
         logD("token response data = " + JSON.stringify(data), log_to_file);
-        const wasSuccess = toTokenData(data);
+        const wasSuccess = toV4TokenData(data);
         // if data has "access_token" - it was successful
         if (wasSuccess) {
           logi(
@@ -165,11 +173,11 @@ export const reauth_with_code = (
   }
 };
 
-export const getPartialRefreshToken = (): string => {
-  return `<..${getRefreshToken(LOG_TO_FILE).substring(6, 14)}..>`;
+export const getPartialV4RefreshToken = (): string => {
+  return `<..${getV4RefreshToken(LOG_TO_FILE).substring(6, 14)}..>`;
 };
 
-const getRefreshToken = (log_to_file: boolean = LOG_TO_FILE): string => {
+const getV4RefreshToken = (log_to_file: boolean = LOG_TO_FILE): string => {
   // first check the inmemory data
   if (inmemory_tokendata?.refresh_token) {
     logD(
@@ -245,7 +253,7 @@ export const check_and_refresh_V4_if_needed = async (
     onFailure: (reason: string) => void,
   ) => {
     // executor code
-    sendTokenRefreshRequest(log_to_file).then(
+    sendV4TokenRefreshRequest(log_to_file).then(
       (_success) => {
         logi("v4 Token refresh was succesful", log_to_file);
         // SEND the actual request
@@ -275,23 +283,23 @@ export const check_and_refresh_V4_if_needed = async (
   return refreshPromise;
 };
 
-export const sendTokenRefreshRequest = async (
+export const sendV4TokenRefreshRequest = async (
   log_to_file: boolean = LOG_TO_FILE,
 ): Promise<boolean> => {
   const IS_REFRESH = true;
-  const refresh_token = getRefreshToken(log_to_file);
+  const refresh_token = getV4RefreshToken(log_to_file);
   const executor = (
     onSuccess: (val: boolean) => void,
     onFailure: (reason: string) => void,
   ) => {
     // executor code
     if (refresh_token.length > 1) {
-      send_token_post_request(
+      send_v4_token_post_request(
         async (finallyRes) => {
           logi("got response from token refresh -request..", log_to_file);
           const data = await jsonRespToData(finallyRes);
           logD("token response data = " + JSON.stringify(data), log_to_file);
-          const wasSuccess = toTokenData(data);
+          const wasSuccess = toV4TokenData(data);
           // if data has "access_token" - it was succesful
           if (wasSuccess) {
             logi(
@@ -314,7 +322,7 @@ export const sendTokenRefreshRequest = async (
           }
         },
         IS_REFRESH,
-        getRefreshToken(),
+        getV4RefreshToken(),
         log_to_file,
       );
     } else {
@@ -328,4 +336,115 @@ export const sendTokenRefreshRequest = async (
   const promise = new Promise(executor);
 
   return promise; // return promise with executor
+};
+
+// **
+// V3 Authorization and token handling
+// **
+
+// NOTE: https://flow.polar.com/oauth2/authorization?response_type=code&client_id=YOUR_CLIENT_ID
+// Start authentication by going to auth-url in browser (use correct client_id)
+export type OnFinallyV3CallbackResponse = (res: Response) => void;
+//POST https://polarremote.com/v2/oauth2/token
+export const send_v3_token_post_request = (
+  resCallback: OnFinallyV3CallbackResponse,
+  auth_code: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
+  const v3_token_url: string = `https://polarremote.com/v2/oauth2/token`;
+  const params = new URLSearchParams();
+  params.append("grant_type", "authorization_code");
+  params.append("code", auth_code ?? "<unknown>");
+  // params.append("redirect_uri", "")
+  logBrightRed(`code: ${params.get("code")}`);
+  if (params.get("code") === "<unknown>") {
+    logE("ERROR: authcode was not valid!, or was not found!", log_to_file);
+    return;
+  }
+
+  const requestInit: RequestInit = {
+    method: "post",
+    body: params,
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Authorization: `${getBasicAuthorizationValue()}`,
+    },
+  };
+  const promiseResponse: Promise<Response> = fetch(v3_token_url, requestInit);
+  promiseResponse.then(
+    (_success_response) => {
+      resCallback(_success_response);
+    },
+    (failure_reason) => {
+      logE(
+        "ERROR: v3 token request was failure! reason:" + failure_reason,
+        log_to_file,
+      );
+    },
+  );
+
+  return true; // some request sent.
+};
+
+export const reauth_v3_with_code = (
+  authcode: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
+  // do quick validation of the authcode
+  if (authcode?.length > 10) {
+    // then, send token request
+    logi("v3 authcode seems valid, sending v3 token request..", log_to_file);
+    send_v3_token_post_request(
+      async (finallyRes: Response) => {
+        const data = await jsonRespToDataV3(finallyRes);
+        logD("v3 token response data = " + JSON.stringify(data), log_to_file);
+        const wasSuccess = toV3TokenData(data);
+        // if data has "access_token" - it was successful
+        if (wasSuccess) {
+          logi(
+            bright(
+              green(
+                "v3 reauth - token fetch succesful - extracted to tokenData..",
+              ),
+            ),
+            log_to_file,
+          );
+        } else {
+          logE(
+            "ERROR getting valid tokenData from token-request!",
+            log_to_file,
+          );
+        }
+      },
+      authcode,
+      log_to_file,
+    );
+  }
+};
+
+export const ENV_V3_TOKEN_LAST_REFRESH = "LAST_V3_TOKEN_REFRESH";
+export const ENV_V3_TOKEN_VALID_UNTIL = "LAST_V3_EXPIRES_AT_MS";
+const toV3TokenData = (data: Record<string, string>): boolean => {
+  // if data has "access_token" - it was succesful
+  if (Object.hasOwn(data, "access_token")) {
+    logD("valid token-data.. Extracting data to tokenData...");
+    const tokenData: TokenDataV3 = {
+      access_token: data?.["access_token"],
+      token_type: data?.["token_type"],
+      expires_in: data?.["expires_in"],
+      x_user_id: data?.["x_user_id"],
+    };
+    logD("extracted v3 tokenData: " + JSON.stringify(tokenData));
+    update_env_param("V3_ACCESS_TOKEN", tokenData.access_token);
+    const current_milliseconds = getMilliseconds();
+    update_env_param(ENV_V3_TOKEN_LAST_REFRESH, `${current_milliseconds}`);
+    tokenData.refresh_after_ms =
+      current_milliseconds + Number(tokenData?.expires_in) * 1000;
+    logD("Refresh token after " + getTimestamp(tokenData.refresh_after_ms));
+    update_env_param(ENV_V3_TOKEN_VALID_UNTIL, `${tokenData.refresh_after_ms}`);
+    return true; // success
+  } else {
+    logW("WARNING: there was no token in given data!");
+  }
+  return false; // othwerise failure
 };

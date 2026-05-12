@@ -17,6 +17,7 @@
     "file-handler-tests": "npm run build && ts-node tests/file-handler-test.ts",
     "run-v3-fetch": "npm run build && ts-node tasks/run-v3-fetching-task.ts",
     "reauth-v4": "npm run build && ts-node tasks/refresh-v4-auth.ts",
+    "reauth-v3": "npm run build && ts-node tasks/refresh-v3-auth.ts",
     "check-n-refresh-v4": "npm run build && ts-node tasks/check-and-refresh-v4-if-needed.ts"
   },
   "keywords": [

@@ -3,9 +3,9 @@ import { bright, cyan, logBrightyellow, yellow } from "./common/colors";
 import { logE, logi, logW } from "./common/log";
 import { fetch_test_1, send_v4_activity_get_request } from "./server-fetching";
 import {
-  getPartialRefreshToken,
-  onAuthCallback,
-  sendTokenRefreshRequest,
+  getPartialV4RefreshToken,
+  onV4AuthCallback,
+  sendV4TokenRefreshRequest,
 } from "./server-authentication";
 import { get_ISO_yesterday } from "./common/dates";
 import { check_and_fetch_previous_v4_activities } from "./server-tasks";
@@ -115,18 +115,19 @@ export const server_main = async (server: Server) => {
         res.end("Ok. Sending POST request...");
         fetch_test_1();
       } else if (requrl === EP.REFRESH) {
-        const successPromise = sendTokenRefreshRequest();
+        const successPromise = sendV4TokenRefreshRequest();
         successPromise.then(
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           (_success) => {
             res.end(
-              "Token refresh succesful! new token: " + getPartialRefreshToken(), // only showing safely part of the token
+              "Token refresh succesful! new token: " +
+                getPartialV4RefreshToken(), // only showing safely part of the token
             );
           },
           (failure_reason) => {
             res.end(
               "Token refresh was unsuccesful.. refresh token: " +
-                getPartialRefreshToken() +
+                getPartialV4RefreshToken() +
                 ". Reason = " +
                 failure_reason,
             );
@@ -168,7 +169,7 @@ export const server_main = async (server: Server) => {
     // authcode redirect should income to localhost://8081/authcode
     if (request.url?.includes(AUTH_CALLBACK_URL)) {
       res.writeHead(200, { "Content-Type": "application/json" });
-      onAuthCallback(request);
+      onV4AuthCallback(request);
       res.end("ok");
     }
     // "MAIN" start page - / - show available endpoints
