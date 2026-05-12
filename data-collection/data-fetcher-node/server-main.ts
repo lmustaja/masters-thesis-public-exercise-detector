@@ -1,13 +1,12 @@
 import { IncomingHttpHeaders, IncomingMessage, Server } from "node:http";
 import { bright, cyan, logBrightyellow, yellow } from "./common/colors";
 import { logE, logi, logW } from "./common/log";
-import { fetch_test_1, send_v4_activity_get_request } from "./server-fetching";
+import { fetch_test_1 } from "./server-fetching";
 import {
   getPartialV4RefreshToken,
   onV4AuthCallback,
   sendV4TokenRefreshRequest,
 } from "./server-authentication";
-import { get_ISO_yesterday } from "./common/dates";
 import { check_and_fetch_previous_v4_activities } from "./server-tasks";
 import { get_env_param } from "./server-update-file";
 
@@ -137,33 +136,6 @@ export const server_main = async (server: Server) => {
         logW("WARNING: Unknown request attempt, url = " + requrl, true);
         res.end("ok");
       }
-    }
-
-    // TESTING v4 activity fetch
-    // TODO: remove this temporary endpoint (just for first testing)
-    if (requrl?.includes("v4_activity") && origin != null) {
-      res.writeHead(200, { "Content-Type": "application/json" });
-      const date_str = get_ISO_yesterday();
-      const any_sent = send_v4_activity_get_request(date_str);
-      if (any_sent) {
-        logi(
-          "send_v4_activity_get_request - called and some request sent.",
-          true,
-        );
-      } else {
-        logE(
-          "send_v4_activity_get_request - called and REPORTED NO REQUEST SENT!!?.",
-          true,
-        );
-      }
-      res.end(
-        "ok. Started v4 activity fetch request chain with date: " +
-          date_str +
-          " and " +
-          (any_sent
-            ? "first request succesfully sent"
-            : "HAD ERRORS! - no request sent!"),
-      );
     }
 
     // authcode redirect should income to localhost://8081/authcode
