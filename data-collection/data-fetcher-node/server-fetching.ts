@@ -296,16 +296,33 @@ const _handle_v3_response = async (
   } else if (status_error) {
     logE(message, log_it);
   } else {
-    logi(message, log_it);
+    logi(bright(message), log_it);
   }
   if (res != null) {
     if (is_success_status(respose_status)) {
-      const data = await jsonRespToData(res);
-      const str_data = JSON.stringify(data);
-      logD("v4 response data = " + str_data);
-      const filePath = BASE_DATA_PATH + "/" + date_str + "/" + file_name;
-      replace_file(filePath, str_data, true); // Just replacing any existing data file, log_to_file=true
-      // TODO: - check if file exists already - (instead of pure replace)
+      let data: Record<string, string> | null = null;
+      jsonRespToData(res)
+        .then((parsed) => {
+          logD(green("json data succesfully parsed.."));
+          data = parsed;
+        })
+        .catch((error_reason) => {
+          logE("Error while parsing response data! reason: " + error_reason);
+        })
+        .finally(() => {
+          if (data != null) {
+            logi(
+              `saving v3 response to file.. (path: ../${date_str}/${file_name})`,
+              true,
+            );
+            // Saving to file only if parse successful
+            const str_data = JSON.stringify(data);
+            logD("v3 response data = " + str_data);
+            const filePath = BASE_DATA_PATH + "/" + date_str + "/" + file_name;
+            // TODO: - check if file exists already - (instead of pure replace)
+            replace_file(filePath, str_data, true); // Just replacing any existing data file, log_to_file=true
+          }
+        });
     } else {
       // response status something else
       logD("res.body = " + JSON.stringify(res?.body));

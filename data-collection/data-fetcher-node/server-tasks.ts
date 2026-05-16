@@ -67,6 +67,7 @@ export const check_and_fetch_previous_v4_activities = async () => {
   }
   // TODO: Implement better way for v3 trigger - for now, this is sufficient
   // Since v4 fetch happens only for yesterday's data -> can run v3 after it
+  await delay_ms(2000);
   fetch_all_basic_v3_data_for_yesterday(); // fetches yesterday's v3 data.
   // this is ok, because will only be triggered once - quick-terminate prevents unnecessary runs for v3 too
 
@@ -75,13 +76,17 @@ export const check_and_fetch_previous_v4_activities = async () => {
   return Promise.resolve();
 };
 
-export const fetch_all_basic_v3_data_for_yesterday = () => {
+export const fetch_all_basic_v3_data_for_yesterday = async () => {
   const yesterday_iso_str = get_ISO_yesterday();
   const logging = true;
   get_v3_activity_for_date(yesterday_iso_str, logging);
+  await delay_ms(1000);
   get_v3_continuousheartrate_for_date(yesterday_iso_str, logging);
+  await delay_ms(1000);
   get_v3_sleep_for_date(yesterday_iso_str, logging);
+  await delay_ms(1000);
   get_v3_nightlyrecharge_for_date(yesterday_iso_str, logging);
+  await delay_ms(1000);
   get_v3_cardioload_for_date(yesterday_iso_str, logging);
 };
 
