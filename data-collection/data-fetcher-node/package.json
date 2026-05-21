@@ -20,7 +20,8 @@
     "reauth-v3": "npm run build && ts-node tasks/refresh-v3-auth.ts",
     "check-n-refresh-v4": "npm run build && ts-node tasks/check-and-refresh-v4-if-needed.ts",
     "register-v3-user": "npm run build && ts-node tasks/register-user.ts",
-    "get-v3-all-yesterday": "npm run build && ts-node tasks/run-fetch-v3-all-for-yesterday.ts"
+    "get-v3-all-yesterday": "npm run build && ts-node tasks/run-fetch-v3-all-for-yesterday.ts",
+    "check-empties": "tsc && ts-node tasks/check-empty-data-files.ts"
   },
   "keywords": [
     "server",
