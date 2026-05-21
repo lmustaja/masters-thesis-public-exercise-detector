@@ -6,7 +6,7 @@ import {
   get_ISO_today,
   get_ISO_yesterday,
 } from "./common/dates";
-import { get_file_content } from "./common/filehandler";
+import { get_file_content, is_file_existing } from "./common/filehandler";
 import { logD, logE, logi, logW } from "./common/log";
 import {
   get_v3_activity_for_date,
@@ -18,6 +18,7 @@ import {
 } from "./server-fetching";
 import { get_env_param, update_env_param } from "./server-update-file";
 import { delay_ms } from "./common/timers";
+import { validate_date_str } from "./common/validate";
 
 const LAST_CHECK_ENV_PARAM = "LAST_CHECK_TASK_EXECUTED";
 
@@ -90,7 +91,171 @@ export const fetch_all_basic_v3_data_for_yesterday = async () => {
   get_v3_cardioload_for_date(yesterday_iso_str, logging);
 };
 
+export type FetchMap = {
+  [key: string]: Array<string>;
+};
+const ENV_DATA_SAVE_PATH = "DATA_SAVE_BASE_PATH";
+const ENV_EMPTY_ACTIVITY = "EMPTY_ACTIVITY_DAYS"; // in format: =2026-05-05,2026-05-06
+const ENV_EMPTY_SLEEP = "EMPTY_SLEEP_DAYS"; // same format
+const ENV_EMPTY_RECHARGE = "EMPTY_NR_DAYS"; // same format
+export const fetch_all_last_30_days_v3_data = async (log_to_file: boolean) => {
+  logi("Checking and fetching last 30 days v3 data..", log_to_file);
+  const data_base_path = get_env_param(ENV_DATA_SAVE_PATH);
+  const fetch_map: FetchMap = {
+    activities: [],
+    "cardio-load": [],
+    "continuous-heart-rate": [],
+    "nightly-recharge": [],
+    sleep: [],
+  };
+  // TODO: 1. read the files first, list out what data for what days needs fetching
+  // NOTE: fetch last 30 day_strings first
+  const last_30_daystrings = get_last_30_iso_dates();
+  const from_oldest_to_newest = last_30_daystrings.reverse();
+  let total_missing = 0;
+  for (const day_str of from_oldest_to_newest) {
+    for (const type in fetch_map) {
+      await delay_ms(25); // Some delay for live readability
+      // TODO: 2. check if A. the file is missing - or has empty content -> refetch
+      const file_path = `${data_base_path}\\${day_str}\\${type}.json`;
+      logD("checking filepath: " + file_path, log_to_file);
+      const exists = is_file_existing(file_path);
+      if (!exists) {
+        logW("WARNING: missing file: " + file_path, log_to_file);
+        total_missing += 1;
+        // Putting to fetch_map for easier fetching
+        fetch_map[type].push(day_str);
+      }
+    }
+  }
+  // NOTE: filtering out known empty files, which would return error from API
+  const filtered_fetch_map = filter_out_empties(fetch_map, log_to_file);
+  const filtered_remaining = count_fetches(filtered_fetch_map);
+
+  if (filtered_remaining <= 0) {
+    logi(
+      bright(
+        cyan(
+          "There were " +
+            String(total_missing) +
+            " missing v3 data files, but all were filtered out. No remaining fetches.",
+        ),
+      ),
+      log_to_file,
+    );
+  }
+
+  if (total_missing > 0 && filtered_remaining > 0) {
+    logW(
+      "WARNING: There were " +
+        String(total_missing) +
+        " missing v3 data files! fetching them next..",
+      log_to_file,
+    );
+    for (const key in filtered_fetch_map) {
+      const data_type: string = key;
+      const days = filtered_fetch_map[key];
+      for (const day of days) {
+        logi(cyan(`Fetching '${data_type}' data for date ${day}`), log_to_file);
+        await delay_ms(100);
+        // NOTE: adding 1 second delay for each request to not burst-send to API
+        fetch_given_type_v3_data(data_type, day, log_to_file);
+        await delay_ms(900);
+      }
+    }
+  }
+};
+
+export const count_fetches = (fetch_map: FetchMap): number => {
+  // counting all fetch array lengths for every key
+  let count = 0;
+  for (const key in fetch_map) {
+    count += fetch_map[key].length;
+  }
+  return count;
+};
+
+export const filter_out_empties = (
+  fetch_map: FetchMap,
+  log_to_file: boolean,
+) => {
+  for (const type in fetch_map) {
+    const empty_days: Array<string> = get_empty_days(type);
+    const days_in_map = fetch_map[type];
+    const new_days_arr = [];
+    logW(`Known empty missing ${type} days: ${empty_days}`, log_to_file);
+    for (const day of days_in_map) {
+      if (empty_days.includes(day)) {
+        // skip adding that day
+        logW(
+          `Found missing day '${day}' for '${type}', which is marked empty! - skipping it..`,
+          log_to_file,
+        );
+      } else {
+        new_days_arr.push(day);
+      }
+    }
+    fetch_map[type] = new_days_arr;
+  }
+  logi(
+    bright(cyan("Resulting filtered fetch-map: " + JSON.stringify(fetch_map))),
+    log_to_file,
+  );
+  return fetch_map;
+};
+
+export const get_empty_days = (type: string) => {
+  if (type === "activities") {
+    const env_days = get_env_param(ENV_EMPTY_ACTIVITY);
+    return env_days ? days_str_to_arr(env_days) : [];
+  }
+  if (type === "sleep") {
+    const env_days = get_env_param(ENV_EMPTY_SLEEP);
+    return env_days ? days_str_to_arr(env_days) : [];
+  }
+  if (type === "nightly-recharge") {
+    const env_days = get_env_param(ENV_EMPTY_RECHARGE);
+    return env_days ? days_str_to_arr(env_days) : [];
+  }
+  return [];
+};
+
+export const days_str_to_arr = (days_str: string): Array<string> => {
+  const arr = [];
+  const split_days = days_str.split(",");
+  for (const day of split_days) {
+    // console.log("split day = ", day);
+    if (validate_date_str(day)) {
+      arr.push(day);
+    }
+  }
+  return arr;
+};
+
+const fetch_given_type_v3_data = (
+  data_type: string,
+  date_str: string,
+  log_to_file: boolean,
+) => {
+  if (data_type === "activity") {
+    get_v3_activity_for_date(date_str, log_to_file);
+  }
+  if (data_type === "continuous-heart-rate") {
+    get_v3_continuousheartrate_for_date(date_str, log_to_file);
+  }
+  if (data_type === "sleep") {
+    get_v3_sleep_for_date(date_str, log_to_file);
+  }
+  if (data_type === "nightly-recharge") {
+    get_v3_nightlyrecharge_for_date(date_str, log_to_file);
+  }
+  if (data_type === "cardio-load") {
+    get_v3_cardioload_for_date(date_str, log_to_file);
+  }
+};
+
 /** Fetch all other v3 data */
+/** NOTE: DEPRECATED!! USE THE non-script VERSION INSTEAD! */
 const V3_SCRIPTS_PATH_ENV = "V3_SCRIPTS_PATH";
 export const check_and_fetch_previous_v3_activities_with_scripts = (
   log_to_file = true,

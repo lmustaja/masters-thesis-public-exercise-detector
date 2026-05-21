@@ -6,10 +6,14 @@ import {
   bright,
   green,
   LogBrightCyan,
+  red,
   strip_away_formatting,
 } from "../common/colors";
 import {
   check_and_list_missing_v4_data,
+  count_fetches,
+  days_str_to_arr,
+  filter_out_empties,
   get_last_30_iso_dates,
 } from "../server-tasks";
 
@@ -104,4 +108,127 @@ describe("zz_temp_test.ts tests", () => {
         JSON.stringify(missing_v4_data),
     );
   });
+
+  test("Array compare should work as expected", () => {
+    const arr1 = ["test", "test2"];
+    const arr2 = ["test", "test2"];
+    const arr3 = ["test"];
+    const arr4 = ["test", "test2", "test3"];
+    const arr5 = ["test", "test"];
+    myAssert(array_compare(arr1, arr2) == true, "Array compare 1");
+    myAssert(array_compare(arr1, arr3) == false, "Array compare 2");
+    myAssert(array_compare(arr1, arr4) == false, "Array compare 3");
+    myAssert(array_compare(arr1, arr5) == false, "Array compare 4");
+    myAssert(array_compare(arr4, arr5) == false, "Array compare 5");
+    myAssert(array_compare(arr4, arr4) == true, "Array compare 6");
+  });
+
+  test("days_str_to_arr should parse day_strs to array correctly!", () => {
+    const days_str = "2026-04-20,2026-04-21";
+    const expected = ["2026-04-20", "2026-04-21"];
+    const actual = days_str_to_arr(days_str);
+    myAssert(
+      array_compare(expected, actual),
+      `days_str_to_arr should correctly parse the days to array! expected: ${expected} and actual: ${actual}`,
+    );
+  });
+
+  test("days_str_to_arr should parse day_strs to array correctly, even when there leading comma!", () => {
+    const days_str = "2026-04-20,2026-04-21,";
+    const expected = ["2026-04-20", "2026-04-21"];
+    const actual = days_str_to_arr(days_str);
+    myAssert(
+      array_compare(expected, actual),
+      `days_str_to_arr should correctly parse the days to array! expected: ${expected} and actual: ${actual}`,
+    );
+  });
+
+  test("days_str_to_arr should parse day_strs to array correctly, when some days have errors!!", () => {
+    const days_str = "2026-04-20,2026-05-1,2026-05-02";
+    const expected = ["2026-04-20", "2026-05-02"];
+    const actual = days_str_to_arr(days_str);
+    myAssert(
+      array_compare(expected, actual),
+      `days_str_to_arr should correctly parse the days to array! expected: ${expected} and actual: ${actual}`,
+    );
+  });
+
+  test("filtering out old sleep days should work", () => {
+    const test_fetch_map = {
+      activity: ["2026-04-23", "2026-04-24"],
+      sleep: ["2026-04-23", "2026-04-24", "2026-04-25"],
+      "nightly-recharge": ["2026-04-23", "2026-04-24", "2026-04-25"],
+    };
+    const expected = {
+      activity: ["2026-04-23", "2026-04-24"],
+      sleep: ["2026-04-24", "2026-04-25"],
+      "nightly-recharge": ["2026-04-24", "2026-04-25"],
+    };
+    const count_before_filter = count_fetches(test_fetch_map);
+    const filtered = filter_out_empties(test_fetch_map, false);
+    const expected_acts = expected["activity"];
+    const expected_sleep = expected["sleep"];
+    const expected_nr = expected["nightly-recharge"];
+    const filtered_acts = filtered["activity"];
+    const filtered_sleep = filtered["sleep"];
+    const filtered_nr = filtered["nightly-recharge"];
+    const count_after_filter = count_fetches(filtered);
+    myAssert(
+      array_compare(expected_acts, filtered_acts),
+      `filtered map should have expected ACTIVITY array! expected: ${JSON.stringify(expected_acts)} and actual: ${JSON.stringify(filtered_acts)}`,
+    );
+    myAssert(
+      array_compare(expected_sleep, filtered_sleep),
+      `filtered map should have expected SLEEP array! expected: ${JSON.stringify(expected_sleep)} and actual: ${JSON.stringify(filtered_sleep)}`,
+    );
+    myAssert(
+      array_compare(expected_nr, filtered_nr),
+      `filtered map should have expected NIGHTLY-RECHARGE array! expected: ${JSON.stringify(expected_nr)} and actual: ${JSON.stringify(filtered_nr)}`,
+    );
+    myAssert(
+      count_before_filter === 8,
+      "The fetch count BEFORE should be correct! expected: 8, Was:" +
+        String(count_before_filter),
+    );
+    myAssert(
+      count_after_filter === 6,
+      "The fetch count AFTER should be correct! expected: 6, Was: " +
+        String(count_after_filter),
+    );
+  });
+
+  // test("filtering out empty days from fetch_map should work", () => {
+  //   const days_str = "2026-04-20,2026-05-1,2026-05-02";
+  //   const expected = ["2026-04-20", "2026-05-02"];
+  //   const actual = days_str_to_arr(days_str);
+  //   myAssert(
+  //     array_compare(expected, actual),
+  //     `days_str_to_arr should correctly parse the days to array! expected: ${expected} and actual: ${actual}`,
+  //   );
+  // });
 });
+
+const array_compare = <S>(arr1: Array<S>, arr2: Array<S>) => {
+  // compare length
+  if (arr1.length != arr2.length) {
+    return false;
+  }
+  // items compare
+  for (let i = 0; i < arr1.length; i++) {
+    const item1 = arr1[i];
+    const item2 = arr2[i];
+    if (item1 !== item2) {
+      console.log(
+        bright(
+          red(
+            "ERROR: Array compare: items werent the same!, items= " +
+              JSON.stringify([item1, item2]),
+          ),
+        ),
+      );
+      return false;
+    }
+  }
+
+  return true;
+};
