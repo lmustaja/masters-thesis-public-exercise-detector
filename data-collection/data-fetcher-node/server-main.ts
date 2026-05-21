@@ -9,6 +9,8 @@ import {
 } from "./server-authentication";
 import { check_and_fetch_previous_v4_activities } from "./server-tasks";
 import { get_env_param } from "./server-update-file";
+import { delay_ms } from "./common/timers";
+import { get_ISO_today } from "./common/dates";
 
 // --------------------------
 // CONSTANTS AND TYPES
@@ -62,7 +64,7 @@ export const server_main = async (server: Server) => {
   const five_minutes_as_ms = 1000 * 60 * minutes;
   const interval = five_minutes_as_ms;
 
-  const standbyInterval = setInterval(() => {
+  const standbyInterval = setInterval(async () => {
     // const now = Date.now(); // uncomment to limit interval max time
     logi(
       cyan(
@@ -73,6 +75,13 @@ export const server_main = async (server: Server) => {
     // if (now - startTime > 1000) break; // to limit max time
     // Initiate any check-tasks, which can safely be run in 10min interval
     check_and_fetch_previous_v4_activities(); // - SAFE - only fetches if missing.
+    await delay_ms(10000); // wait 10 seconds
+    // Then, we can safely call server shutdown if checked already today
+    const last_checked = get_env_param("LAST_CHECK_TASK_EXECUTED");
+    const today_iso = get_ISO_today();
+    if (last_checked === today_iso) {
+      shutdown_server("Check task already done today. shutting down.");
+    }
   }, interval);
 
   const shutdown_server = (reason_str: string) => {
