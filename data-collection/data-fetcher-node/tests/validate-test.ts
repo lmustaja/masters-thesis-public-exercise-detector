@@ -34,6 +34,11 @@ describe("validate.ts tests", () => {
     const valid = validate_date_str(date_str);
     myAssert(valid === true, "Should be PERFECTLY VALID date_str!");
   });
+  test("validates date_str when it is right", () => {
+    const date_str = "2026-05-05";
+    const valid = validate_date_str(date_str);
+    myAssert(valid === true, "Should be PERFECTLY VALID date_str!");
+  });
 
   //
   // invalid cases
