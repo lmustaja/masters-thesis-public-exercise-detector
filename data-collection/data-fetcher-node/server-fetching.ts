@@ -11,6 +11,7 @@ import { validate_date_str } from "./common/validate";
 import { jsonRespToData } from "./common/requests";
 import { replace_file } from "./common/filehandler";
 import { get_env_param } from "./server-update-file";
+import { get_ISO_today } from "./common/dates";
 
 export type OnFinallyCallback = () => void;
 
@@ -256,7 +257,10 @@ export const _send_v3_get = async (
   const url: string = "https://www.polaraccesslink.com" + get_url;
 
   // Validate v3/ request
-  if (url.includes("/v3/users/") && url.includes("polaraccesslink")) {
+  if (
+    url.includes("polaraccesslink") &&
+    (url.includes("/v3/users/") || url.includes("/v3/exercises"))
+  ) {
     const v3_access_token_auth = getV3AccessTokenAuthorization();
     if (!v3_access_token_auth) {
       return Promise.reject("- v3 access token missing - no request sent.");
@@ -285,6 +289,7 @@ const _handle_v3_response = async (
   date_str: string,
   file_name: string,
   log_it: boolean = LOG_TO_FILE,
+  override_directory: string = "",
 ) => {
   logi(cyan("Got v3 response from " + v3_url + ". Parsing next.."), log_it);
   const respose_status = res?.status ?? -1;
@@ -311,14 +316,17 @@ const _handle_v3_response = async (
         })
         .finally(() => {
           if (data != null) {
+            const directory = override_directory
+              ? override_directory
+              : date_str;
             logi(
-              `saving v3 response to file.. (path: ../${date_str}/${file_name})`,
+              `saving v3 response to file.. (path: ../${directory}/${file_name})`,
               true,
             );
             // Saving to file only if parse successful
             const str_data = JSON.stringify(data);
             logD("v3 response data = " + str_data);
-            const filePath = BASE_DATA_PATH + "/" + date_str + "/" + file_name;
+            const filePath = BASE_DATA_PATH + "/" + directory + "/" + file_name;
             // TODO: - check if file exists already - (instead of pure replace)
             replace_file(filePath, str_data, true); // Just replacing any existing data file, log_to_file=true
           }
@@ -410,11 +418,22 @@ export const get_v3_biosensing_skincontacts_for_date = (
   _send_v3_users_request(v3_url, date_str, file_name, log_to_file);
 };
 
+export const get_v3_all_exercises = (log_to_file: boolean = LOG_TO_FILE) => {
+  const date_str = get_ISO_today();
+  const samples = "true";
+  const zones = "true";
+  const parameters = `?samples=${samples}&zones=${zones}`;
+  const v3_url = `/v3/exercises${parameters}`;
+  const file_name = `exercises-${date_str}`;
+  _send_v3_users_request(v3_url, date_str, file_name, log_to_file, "all");
+};
+
 const _send_v3_users_request = (
   v3_url: string,
   date_str: string,
   filename: string,
   log_to_file: boolean = LOG_TO_FILE,
+  override_directory: string = "",
 ) => {
   // validate input date
   const is_valid_date = validate_date_str(date_str);
@@ -429,6 +448,7 @@ const _send_v3_users_request = (
           date_str,
           `${filename}.json`,
           log_to_file,
+          override_directory,
         );
       },
       (reject_reason: string) => {

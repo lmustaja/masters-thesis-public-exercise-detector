@@ -1,6 +1,6 @@
 // NOTE: task for checking and informing if some fetched data seems to be empty (too low data length)
 
-import { bright, cyan, green } from "../common/colors";
+import { bright, cyan } from "../common/colors";
 import { get_ISO_day_with_diff_days } from "../common/dates";
 import { get_file_content, is_file_existing } from "../common/filehandler";
 import { logE, logi, logW } from "../common/log";
@@ -98,7 +98,7 @@ const check_and_log_empty_data_files = () => {
         "STATS: " +
           JSON.stringify(stats)
             .replaceAll(",", ",\n  ")
-            .replaceAll("{", ",{\n  ")
+            .replaceAll("{", "{\n  ")
             .replaceAll("}", ",\n}"),
       ),
     ),
