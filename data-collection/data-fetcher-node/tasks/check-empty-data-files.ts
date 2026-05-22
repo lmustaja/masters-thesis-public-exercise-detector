@@ -45,6 +45,7 @@ const check_and_log_empty_data_files = () => {
   const files_to_check_and_empty_lengths: FilesCheck = {
     "activities.json": 100,
     "cardio-load.json": 100,
+    "biosensing-skincontacts.json": 100,
     "continuous-heart-rate.json": 100,
     "nightly-recharge.json": 100,
     "sleep.json": 100,

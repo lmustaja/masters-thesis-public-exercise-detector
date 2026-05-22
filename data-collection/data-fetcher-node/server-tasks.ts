@@ -10,6 +10,7 @@ import { get_file_content, is_file_existing } from "./common/filehandler";
 import { logD, logE, logi, logW } from "./common/log";
 import {
   get_v3_activity_for_date,
+  get_v3_biosensing_skincontacts_for_date,
   get_v3_cardioload_for_date,
   get_v3_continuousheartrate_for_date,
   get_v3_nightlyrecharge_for_date,
@@ -89,6 +90,8 @@ export const fetch_all_basic_v3_data_for_yesterday = async () => {
   get_v3_nightlyrecharge_for_date(yesterday_iso_str, logging);
   await delay_ms(1000);
   get_v3_cardioload_for_date(yesterday_iso_str, logging);
+  await delay_ms(1000);
+  get_v3_biosensing_skincontacts_for_date(yesterday_iso_str, logging);
 };
 
 export type FetchMap = {
@@ -107,6 +110,7 @@ export const fetch_all_last_30_days_v3_data = async (log_to_file: boolean) => {
     "continuous-heart-rate": [],
     "nightly-recharge": [],
     sleep: [],
+    "biosensing-skincontacts": [],
   };
   // TODO: 1. read the files first, list out what data for what days needs fetching
   // NOTE: fetch last 30 day_strings first
@@ -251,6 +255,9 @@ const fetch_given_type_v3_data = (
   }
   if (data_type === "cardio-load") {
     get_v3_cardioload_for_date(date_str, log_to_file);
+  }
+  if (data_type === "skincontacts" || data_type === "biosensing-skincontacts") {
+    get_v3_biosensing_skincontacts_for_date(date_str, log_to_file);
   }
 };
 

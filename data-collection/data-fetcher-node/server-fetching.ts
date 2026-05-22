@@ -398,6 +398,18 @@ export const get_v3_continuousheartrate_for_date = (
   _send_v3_users_request(v3_url, date_str, file_name, log_to_file);
 };
 
+export const get_v3_biosensing_skincontacts_for_date = (
+  date_str: string,
+  log_to_file: boolean = LOG_TO_FILE,
+) => {
+  const from = date_str;
+  const to = date_str;
+  const parameters = `?from=${from}&to=${to}`;
+  const v3_url = `/v3/users/biosensing/skincontacts${parameters}`;
+  const file_name = "biosensing-skincontacts";
+  _send_v3_users_request(v3_url, date_str, file_name, log_to_file);
+};
+
 const _send_v3_users_request = (
   v3_url: string,
   date_str: string,

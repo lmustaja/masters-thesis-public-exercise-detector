@@ -15,11 +15,11 @@
     "start-auto": "npm run build && ts-node tasks/before-auto-start.ts && ts-node tasks/before-server-start.ts && node build/index.js",
     "read-env": "npm run build && ts-node tests/read-env-test.ts",
     "file-handler-tests": "npm run build && ts-node tests/file-handler-test.ts",
-    "run-v3-fetch": "npm run build && ts-node tasks/run-v3-fetching-task.ts",
     "reauth-v4": "npm run build && ts-node tasks/refresh-v4-auth.ts",
     "reauth-v3": "npm run build && ts-node tasks/refresh-v3-auth.ts",
     "check-n-refresh-v4": "npm run build && ts-node tasks/check-and-refresh-v4-if-needed.ts",
     "register-v3-user": "npm run build && ts-node tasks/register-user.ts",
+    "run-v3-fetch": "npm run build && ts-node tasks/run-v3-fetching-task.ts",
     "get-v3-all-yesterday": "npm run build && ts-node tasks/run-fetch-v3-all-for-yesterday.ts",
     "check-empties": "tsc && ts-node tasks/check-empty-data-files.ts"
   },
