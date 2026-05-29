@@ -63,9 +63,15 @@ export const server_main = async (server: Server) => {
   const minutes = 10;
   const five_minutes_as_ms = 1000 * 60 * minutes;
   const interval = five_minutes_as_ms;
+  let shutdown_requested = false;
 
   const standbyInterval = setInterval(async () => {
     // const now = Date.now(); // uncomment to limit interval max time
+    if (shutdown_requested == true) {
+      shutdown_server(
+        "standby-interval - shutdown_requested==true (Check task already done today). shutting down.",
+      );
+    }
     logi(
       cyan(
         `- standby - (${minutes} minute interval) commit_sha:${cached_commit_sha}`,
@@ -80,7 +86,8 @@ export const server_main = async (server: Server) => {
     const last_checked = get_env_param("LAST_CHECK_TASK_EXECUTED");
     const today_iso = get_ISO_today();
     if (last_checked === today_iso) {
-      shutdown_server("Check task already done today. shutting down.");
+      shutdown_requested = true; // keep process open until next 10min check
+      // - leaving some time for viewing debug-logs in console
     }
   }, interval);
 
