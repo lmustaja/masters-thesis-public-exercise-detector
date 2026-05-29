@@ -36,3 +36,9 @@
 - [ ] Script to go through (formatted?) labels and corresponding data
   - [ ] v1 for Quick-look of the data and labels - labeling quality?
   - [ ] v2 - better formatted version - aimed towards the final usage
+
+### Microservice
+- [ ] Setup java-tools (spring?) for REST API microservice development
+- [ ] Setup logging tools (check free options?)
+- [ ] Docker/podman for containerized application
+- [ ] 
