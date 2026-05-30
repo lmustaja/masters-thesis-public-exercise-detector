@@ -1,0 +1,64 @@
+# =============================================================================
+# CUDA 12.8 + TensorFlow + Jupyter Lab (with Virtual Environment)
+# =============================================================================
+# FROM nvidia/cuda:12.8.0-cudnn-devel-ubuntu24.04
+# FROM nvidia/cuda-dl-base:25.02-cuda12.8-devel-ubuntu24.04
+FROM nvcr.io/nvidia/cuda-dl-base:25.02-cuda12.8-devel-ubuntu24.04
+
+# Set working directory
+WORKDIR /workspace
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+  python3 \
+  python3-pip \
+  python3-venv \
+  python3-dev \
+  build-essential \
+  wget \
+  curl \
+  git \
+  && rm -rf /var/lib/apt/lists/* \
+  && ln -s /usr/bin/python3 /usr/bin/python
+
+
+# Create virtual environment
+RUN python3 -m venv /workspace/tf-env
+# Activate environment "tf-env"
+RUN source /workspace/tf-env/bin/activate
+
+# Activate venv and install packages
+RUN /workspace/tf-env/bin/pip install --upgrade pip && \
+  /workspace/tf-env/bin/pip install --no-cache-dir tensorflow[and-cuda] && \
+  /workspace/tf-env/bin/pip install --no-cache-dir \
+  jupyterlab \
+  notebook \
+  ipywidgets \
+  matplotlib \
+  seaborn \
+  pandas \
+  scikit-learn \
+  scipy \
+  tqdm \
+  pillow \
+  opencv-python-headless \
+  tensorboard
+
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+# Expose Jupyter port
+EXPOSE 8888
+
+
+# Start using entrypoint script
+ENTRYPOINT [ "/entrypoint.sh" ]
+
+# Start Jupyter Lab from the virtual environment
+# CMD ["/workspace/tf-env/bin/jupyter", "lab", \
+#   "--ip=0.0.0.0", \
+#   "--port=8888", \
+#   "--no-browser", \
+#   "--allow-root", \
+#   "--NotebookApp.token=''", \
+#   "--NotebookApp.password=''"]
