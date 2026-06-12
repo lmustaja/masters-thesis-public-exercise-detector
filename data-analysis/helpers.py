@@ -50,6 +50,19 @@ def dayseconds_to_sampletime(dayseconds):
   print("dayseconds converted to timestring: ", timeString)
   return datetime.strptime(f"{timeString}", "%H:%M:%S")
 
+def get_derivative_of_values(input_arr_x_secs):
+  assert len(input_arr_x_secs)>1
+  arr2_x_secs=np.zeros((0))
+  prev_val = input_arr_x_secs[0]
+  arr2_x_secs = np.append(arr2_x_secs, 0) ## first value is 0, no reference yet to prev values
+  for i in range(1, len(input_arr_x_secs)):
+    val = input_arr_x_secs[i]
+    diff = val-prev_val
+    print("val = ", val, " diff = ", diff)
+    arr2_x_secs = np.append(arr2_x_secs, diff) ## append diff value
+    prev_val = val # last: save new prev_val == val
+  return arr2_x_secs # contains differences to prev values = "slope" = derivative
+
 def get_steady_interpolated_values(input_arr_x_secs, input_arr_y, interval_min=5):
   ## Creating array of picked values in GIVEN (5) min intervals
   arr2_x=np.zeros((0)) # time values

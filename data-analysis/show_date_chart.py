@@ -5,6 +5,7 @@ from helpers import read_activity_zonesamples_x_y_and_xsecs
 from helpers import get_steady_interpolated_values
 from helpers import get_rolling_avg_array
 from helpers import sampletime_to_dayseconds
+from helpers import get_derivative_of_values
 import matplotlib.pyplot as plt
 from matplotlib.dates import HOURLY, AutoDateFormatter, AutoDateLocator, ConciseDateFormatter, num2date
 from datetime import datetime
@@ -26,6 +27,12 @@ def show_one_date_samples_chart(month, day):
   # get steady 5min interval hr values by interpolating
   hr_x_5min, hr_y_5min, hr_x_5min_secs = get_steady_interpolated_values(raw_hr_x_secs, raw_hr_y, 5)
   hr_y_60min_ravg = get_rolling_avg_array(hr_y_5min, 12)
+
+  ## get derivative values interpolated
+  derivative_hr_y = get_derivative_of_values(raw_hr_y)
+  hr_deriv_x_1min, hr_deriv_y_1min, _hr_deriv_x_1min_secs = get_steady_interpolated_values(raw_hr_x_secs, derivative_hr_y, 1)
+  scaler_deriv = lambda x : (x*2.0)+50.0
+  hr_deriv_y_1min_scaled = [scaler_deriv(y) for y in hr_deriv_y_1min]
 
   ## scale y values to better fit with hr-data in same chart
   azones_x, azones_y, azones_x_secs, azones_y_num = read_activity_zonesamples_x_y_and_xsecs(month, day)
@@ -49,6 +56,11 @@ def show_one_date_samples_chart(month, day):
   v4_mets_y_5m_scaled = [scaler(y) for y in v4_mets_y_5min]
   v4_mets_y_raw_scaled = [scaler(y) for y in raw_v4_act_y]
 
+  ## get derivative for v4_mets
+  deriv_v4_mets_y = get_derivative_of_values(raw_v4_act_y)
+  deriv_v4_mets_x_1min, deriv_v4_mets_y_1min, _unused = get_steady_interpolated_values(raw_v4_act_x_secs, deriv_v4_mets_y, 1)
+  scaler_deriv_v4mets = lambda x : (x*20.0)+50.0
+  deriv_v4_mets_y_1min_scaled = [scaler_deriv_v4mets(y) for y in deriv_v4_mets_y_1min]
 
   ## Quick automatic analysis -
   # - print out when BOTH hr and activityzone average value exceeds certain threshold
@@ -134,8 +146,11 @@ def show_one_date_samples_chart(month, day):
   axs.plot(raw_v4_act_x, v4_mets_y_raw_scaled, label="v4_mets_raw_scaled", color="#F006")
   # axs.plot(v4_mets_x_5min, v4_mets_y_5m_scaled, label="v4_mets_5m_scaled")
   axs.plot(azones_x_5min, azones_y_120min_ravg_scaled, label="activity_sc_120min_ravg")
+  axs.plot(deriv_v4_mets_x_1min, deriv_v4_mets_y_1min_scaled, label="v4_mets_deriv_1min")
+  
   ## HRs last for better visibility
   axs.plot(hr_x_5min, hr_y_5min, label="hr")
+  axs.plot(hr_deriv_x_1min, hr_deriv_y_1min_scaled, label="hr_deriv_1min")
   axs.plot(hr_x_5min, hr_y_60min_ravg, label="hr_60min_ravg")
   axs.legend()
 
@@ -164,14 +179,14 @@ def show_one_date_samples_chart(month, day):
               # color='#7717', label="custom2 - 19:50") # yellow
   ## may 3rd day light evening walk:
   plt.axvline(x=datetime.strptime(f"19:46:00", "%H:%M:%S"), color='#7007', label="walk start") # red
-  plt.axvline(x=datetime.strptime(f"19:51:00", "%H:%M:%S"), color='#7007', label="hr rise") # red
+  plt.axvline(x=datetime.strptime(f"19:49:00", "%H:%M:%S"), color='#7007', label="start +3") # red
   plt.axvline(x=datetime.strptime(f"20:05:00", "%H:%M:%S"), color='#7007', label="walk end") # red
-  plt.axvline(x=datetime.strptime(f"20:10:00", "%H:%M:%S"), color='#7007', label="hr lowr") # red
+  plt.axvline(x=datetime.strptime(f"20:08:00", "%H:%M:%S"), color='#7007', label="end +3") # red
   
   plt.legend() # updating custom lines to legend
   ## limit to selected hours
-  plt.xlim(left=datetime.strptime(f"19:00:00", "%H:%M:%S"),
-           right=datetime.strptime(f"20:59:00", "%H:%M:%S"))
+  plt.xlim(left=datetime.strptime(f"19:40:00", "%H:%M:%S"),
+           right=datetime.strptime(f"20:40:00", "%H:%M:%S"))
   ## final show command
   plt.show()
 
