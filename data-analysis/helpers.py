@@ -63,6 +63,62 @@ def get_derivative_of_values(input_arr_x_secs):
     prev_val = val # last: save new prev_val == val
   return arr2_x_secs # contains differences to prev values = "slope" = derivative
 
+def get_steady_continuous_values(input_arr_x_secs, input_arr_y, interval_secs):
+  ## turns truncated sample streams to full continuous samples per given interval
+  arr2_x=np.zeros((0)) # time values (sampletime)
+  arr2_x_seconds=np.zeros((0)) # time values as seconds
+  arr2_y=np.zeros((0)) # steady continuous values
+  print("get_steady_continous_values() - input arr size: "+str(len(input_arr_x_secs)))
+  seconds_in_day=60*60*24
+  pick_i = 1
+  previous_valid_sample_y=input_arr_y[0]
+  previous_valid_sample_x_secs=input_arr_x_secs[0]
+  for i in range(0,seconds_in_day, interval_secs):
+    totalseconds = i
+    minutes_and_second = divmod(i, 60)
+    totalminutes = minutes_and_second[0]
+    hour_and_minute=divmod(totalminutes, 60)
+    hour   = str(hour_and_minute[0])
+    minute = str(hour_and_minute[1])
+    second = str(minutes_and_second[1])
+    if len(hour)<2:
+      hour = "0"+hour
+    if len(minute)<2:
+      minute= "0"+minute
+    if len(second)<2:
+      second= "0"+second
+    time_string = f"{hour}:{minute}:{second}"
+    time_seconds = int(hour)*60*60 + int(minute)*60 + int(second)
+    assert time_seconds==totalseconds
+    # print("time_string= ",time_string)
+    # print("time_seconds= ",time_seconds)
+    ## -- Picking either last available value (continuing - no difference)
+    ## -- OR the next value (x_secs matches to next value)
+    next_sample_xsecs = input_arr_x_secs[pick_i]
+    if totalseconds>=previous_valid_sample_x_secs and totalseconds<next_sample_xsecs:
+      # no actions
+      print("no new sample found yet. using prev sample.. totalseconds: "+str(totalseconds)+". next sample xsecs: "+str(next_sample_xsecs))
+    if totalseconds>=next_sample_xsecs:
+      # reached next real sample xsecs - point to next sample
+      loop_i=0
+      if (pick_i<len(input_arr_x_secs)-1):
+        while (next_sample_xsecs+interval_secs)>input_arr_x_secs[pick_i] and loop_i<10:
+          loop_i+=1
+          pick_i +=1 # find next suitable pos (over, or eq the interval higher)
+          print("picking next [pick_i, loop_i] = "+str([pick_i, loop_i]))
+      else:
+        print("end of input array reached! pick_i = ", pick_i)
+    previous_valid_sample_y = input_arr_y[pick_i-1]
+    ## pick value and save x,y and xsecs
+    picked_value = previous_valid_sample_y
+    print("picked_value = ", picked_value)
+    
+    arr2_x = np.append(arr2_x, datetime.strptime(f"{time_string}", "%H:%M:%S"))
+    arr2_y = np.append(arr2_y, picked_value) # picked value (previous value continued until next noted)
+    arr2_x_seconds = np.append(arr2_x_seconds, time_seconds)
+  print("get_steady_continous_values() - output arr size: "+str(len(arr2_x_seconds)))
+  return arr2_x, arr2_y, arr2_x_seconds
+
 def get_steady_interpolated_values(input_arr_x_secs, input_arr_y, interval_min=5):
   ## Creating array of picked values in GIVEN (5) min intervals
   arr2_x=np.zeros((0)) # time values
