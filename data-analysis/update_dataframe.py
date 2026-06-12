@@ -10,7 +10,9 @@ print("update_dataframe -script started.")
 ## IMPORTS
 import sys
 import pandas as pd
+import os
 from helpers import read_hr_samples_x_y_and_xsecs
+from helpers import read_v4_activity_samples_x_y_and_xsecs
 from helpers import get_steady_continuous_values
 
 
@@ -47,8 +49,9 @@ def main():
   ## TODO: At first, just doing with simple hr-samples only dataframe. add rest.
   # - check existing files
   ## raw hr_samples of given day
+  SELECTED_INTERVAL_SECONDS = 10
   raw_hr_x, raw_hr_y, raw_hr_x_secs = read_hr_samples_x_y_and_xsecs(month, day)
-  hr_steady_x, hr_steady_y, hr_steady_secs = get_steady_continuous_values(raw_hr_x_secs, raw_hr_y, 10) # in x seconds interval
+  hr_steady_x, hr_steady_y, hr_steady_secs = get_steady_continuous_values(raw_hr_x_secs, raw_hr_y, SELECTED_INTERVAL_SECONDS) # in x seconds interval
   # where values are
   # 1st - x - sample datetime
   # 2nd - y - sample values
@@ -59,12 +62,21 @@ def main():
   print("steady hr samples lenght = ", len(hr_steady_secs))
   print("steady hr samples max value = ", max(hr_steady_y))
 
+  ## Now, doing same for v4_mets data, adding it to same dataframe
+  raw_v4m_x, raw_v4m_y, raw_v4m_x_secs = read_v4_activity_samples_x_y_and_xsecs(month, day)
+  ## NOTE! IMPORTANT! Must use same interval-seconds as for hr samples! (otherwise additional matching would be needed)
+  v4m_steady_x, v4m_steady_y, v4m_steady_secs = get_steady_continuous_values(raw_v4m_x_secs, raw_v4m_y, SELECTED_INTERVAL_SECONDS) # in x seconds interval
+  
   ## SAVE steady values to Dataframe
-  df_hr_only = pd.DataFrame({'hr': hr_steady_y, 'dsecs': hr_steady_secs})
-  df_hr_only.head()
-  print("df_hr_only.head = \n"+str(df_hr_only.head()))
+  datafram = pd.DataFrame({'hr': hr_steady_y, 'v4_met': v4m_steady_y, 'dsecs': hr_steady_secs})
+  datafram.head()
+  print("df_hr_only.head = \n"+str(datafram.head()))
   ## SAVE Dataframe to file as .feather
-
+  foldername="dataframes"
+  dataframe_filepath = f"{foldername}/data_{year}-{month}-{day}.feather"
+  if not os.path.exists(foldername):
+    os.makedirs(foldername)
+  datafram.to_feather(dataframe_filepath)
 
 
 
