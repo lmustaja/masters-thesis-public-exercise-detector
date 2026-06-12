@@ -236,12 +236,12 @@ export const days_str_to_arr = (days_str: string): Array<string> => {
   return arr;
 };
 
-const fetch_given_type_v3_data = (
+export const fetch_given_type_v3_data = (
   data_type: string,
   date_str: string,
   log_to_file: boolean,
 ) => {
-  if (data_type === "activity") {
+  if (data_type === "activity" || data_type === "activities") {
     get_v3_activity_for_date(date_str, log_to_file);
   }
   if (data_type === "continuous-heart-rate") {
