@@ -14,6 +14,7 @@ import os
 from helpers import read_hr_samples_x_y_and_xsecs
 from helpers import read_v4_activity_samples_x_y_and_xsecs
 from helpers import get_steady_continuous_values
+from helpers import dayseconds_to_fulldate_sampletime
 
 
 ## ARGS (and arg sanitation)
@@ -46,8 +47,7 @@ def main():
   year = date_split[0]
   month = date_split[1]
   day = date_split[2]
-  ## TODO: At first, just doing with simple hr-samples only dataframe. add rest.
-  # - check existing files
+  # TODO: - check existing files
   ## raw hr_samples of given day
   SELECTED_INTERVAL_SECONDS = 10
   raw_hr_x, raw_hr_y, raw_hr_x_secs = read_hr_samples_x_y_and_xsecs(month, day)
@@ -66,9 +66,10 @@ def main():
   raw_v4m_x, raw_v4m_y, raw_v4m_x_secs = read_v4_activity_samples_x_y_and_xsecs(month, day)
   ## NOTE! IMPORTANT! Must use same interval-seconds as for hr samples! (otherwise additional matching would be needed)
   v4m_steady_x, v4m_steady_y, v4m_steady_secs = get_steady_continuous_values(raw_v4m_x_secs, raw_v4m_y, SELECTED_INTERVAL_SECONDS) # in x seconds interval
-  
+  to_fulldate_times = lambda x : dayseconds_to_fulldate_sampletime(x, year, month, day)
+  full_timestamps = [to_fulldate_times(x_secs) for x_secs in v4m_steady_secs]
   ## SAVE steady values to Dataframe
-  datafram = pd.DataFrame({'hr': hr_steady_y, 'v4_met': v4m_steady_y, 'dsecs': hr_steady_secs})
+  datafram = pd.DataFrame({'hr': hr_steady_y, 'v4_met': v4m_steady_y, 'timestamp': full_timestamps, 'dsecs': hr_steady_secs})
   datafram.head()
   print("df_hr_only.head = \n"+str(datafram.head()))
   ## SAVE Dataframe to file as .feather
@@ -79,8 +80,7 @@ def main():
   datafram.to_feather(dataframe_filepath)
 
 
-
-
+# execute main-function
 main()
 
 ## END

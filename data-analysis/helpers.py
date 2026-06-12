@@ -50,6 +50,22 @@ def dayseconds_to_sampletime(dayseconds):
   print("dayseconds converted to timestring: ", timeString)
   return datetime.strptime(f"{timeString}", "%H:%M:%S")
 
+def dayseconds_to_fulldate_sampletime(dayseconds, year, month, day):
+  print("dayseconds_to_fulldate_sampletime() dayseconds = ", dayseconds)
+  dateString = f"{year[2:]}/{month}/{day}"
+  intDaySeconds = int(dayseconds)
+  if not dayseconds: 
+    print("dayseconds NOT detected - resulting in 00:00:00 sampletime..")
+    return datetime.strptime(f"{dateString} 00:00:00", f"%y/%m/%d %H:%M:%S")
+  remSeconds = int(intDaySeconds % 60)
+  fullMinuteSeconds = int(intDaySeconds-remSeconds)
+  fullMinutes = int(fullMinuteSeconds/60)
+  remMinutes = int(fullMinutes % 60) 
+  fullHours = int((fullMinutes-remMinutes) / 60)
+  timeString = f"{zeropad(fullHours)}:{zeropad(remMinutes)}:{zeropad(remSeconds)}"
+  print("dayseconds converted to fulldate dateString + timestring: ", [dateString, timeString])
+  return datetime.strptime(f"{dateString} {timeString}", f"%y/%m/%d %H:%M:%S")
+
 def get_derivative_of_values(input_arr_x_secs):
   assert len(input_arr_x_secs)>1
   arr2_x_secs=np.zeros((0))
