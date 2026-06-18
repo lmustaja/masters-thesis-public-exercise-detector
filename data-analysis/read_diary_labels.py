@@ -18,9 +18,37 @@ def is_hour_log_line(line):
       return True
   return False
 
+def get_sub_type(indic):
+  if indic=="WALK_1":
+    return "light walking"
+  if indic=="WALK_2":
+    return "light-moderate walking"
+  if indic=="WALK_3":
+    return "moderate-high walking"
+
+WALK_START=["WALK_1", "WALK_2", "WALK_3"]
+WALK_END=["WALK_0"]
+def insert_exercise_labels(desc_str, time, exers):
+  for ws in WALK_START:
+    if ws in desc_str:
+      exers["walking"] = {
+        "start": f"{time}",
+        "end": "",
+        "subtype": get_sub_type(ws) 
+      }
+  for we in WALK_END:
+    if we in desc_str:
+      exers["walking"]["end"] = f"{time}"
+
+
+ALL_EXERCISES = []
 def parse_lines_data(lines_of_one_file, file_name):
   print(f"parsing lines of file: '{file_name}'")
+  date_str = file_name[0:10]
+  exercise_i = -1 # running exercise id, 0 = first, 1 = if second exercise labeled in day
+  exercises = {} # example: { walking: {start: "16:10", end: "16:40", day: "2026-05-05"}}
   for line in lines_of_one_file:
+    line_str = f"{line}"
     if is_hour_log_line(line):
       splitted = line.split(":: ")
       desc = splitted[0]
@@ -28,10 +56,63 @@ def parse_lines_data(lines_of_one_file, file_name):
       if ' ' in hours:
         hours = hours.split(" ")[0].replace(",", "")
       hours_type = f"{desc}"[-3::] # RES, DCS, PLN, COD,..
-      print("there is hourlog in line: ",line.rstrip())
-      print("hours: ",hours, " of type ", hours_type)
+      # print("there is hourlog in line: ",line.rstrip())
+      # print("hours: ",hours, " of type ", hours_type)
       float_hours = float(hours)
       total_hours_per_type[hours_type] = total_hours_per_type[hours_type]+float_hours
+    else: # some other line
+      linestart = line_str[:7]
+      # print("linestart = ", linestart)
+      if len(linestart)>5:
+        if linestart[2]==':':
+          # print("is probably hour marking line: ",line_str)
+          timestamps = pick_timestamps(line_str)
+          print("timestamps detected: ",timestamps)
+          if len(timestamps)==1: # SINGLE TIMESTAMP
+            # print("ONE TIME: ",timestamps[0])
+            first_dash_i = line_str.find('-')
+            description = line_str[first_dash_i+2:]
+            print("DESCRIPTION : ", description)
+            # if description contains exercise indicators, mark as exercise label
+            time = timestamps[0]
+            insert_exercise_labels(description, time, exercises)
+            # print("detected exercises = ", exercises)
+
+          if len(timestamps)==2: # TIME BETWEEN
+            print("TWO TIMESTAMPS: ",timestamps)
+          if len(timestamps)>2:
+            print("ERROR!: too many timestamps found!")
+            assert(False)
+  ## Finally
+  if len(exercises)>0:
+    print("DETECTED EXERCISES: ",exercises)
+    for exer in exercises:
+      ## Add date info
+      exercises[exer]["date"] = date_str
+      ALL_EXERCISES.append(exercises[exer])
+
+
+
+def pick_timestamps(str):
+  timestamps = []
+  prev_is_colon = False
+  prev_is_digit = False
+  i = -1
+  len_str = len(str)
+  for char in str:
+    i+=1
+    is_colon = char == ':'
+    is_digit = char.isdigit()
+    ## if is colon, and last 2 are digits, then its a timestamp
+    if is_colon and len_str>i+2:
+      before_colon = str[i-2:i]
+      after_colon = str[i+1:i+3]
+      # print("before colon = ", before_colon)
+      # print("after colon = ", after_colon)
+      if before_colon.isdigit() and after_colon.isdigit():
+        # print("IT IS A TIMESTAMP!")
+        timestamps.append(f"{before_colon}:{after_colon}")
+  return timestamps
 
 total_hours_per_type = {
   "RES": 0.0,
@@ -72,6 +153,10 @@ def main():
     print("Hours of category: ",cat,":",hours)
   print("total_hours = ", total_hours)
   print("total 'work days' (7.5h)", f"{(total_hours/7.5):.1f}")
+  ## print all found exercises
+  print("ALL_EXERCISES:")
+  for exer in ALL_EXERCISES:
+    print(exer)
 
 # execute main-function
 main()
