@@ -11,11 +11,13 @@ print("update_dataframe -script started.")
 import sys
 import pandas as pd
 import os
+import time
 from helpers import read_hr_samples_x_y_and_xsecs
 from helpers import read_v4_activity_samples_x_y_and_xsecs
 from helpers import get_steady_continuous_values
 from helpers import dayseconds_to_fulldate_sampletime
 
+start_ns = time.time_ns()
 
 ## ARGS (and arg sanitation)
 if len(sys.argv)==0:
@@ -83,5 +85,7 @@ def main():
 # execute main-function
 main()
 
+end_ns = time.time_ns()
+took_time_sec = (end_ns-start_ns)/1000_000_000.0
 ## END
-print("update_dataframe -script finished.")
+print(f"update_dataframe -script finished. took {took_time_sec:.2f} seconds, (date: {arg1})")
