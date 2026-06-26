@@ -185,8 +185,8 @@ def show_one_date_samples_chart(month, day):
   
   plt.legend() # updating custom lines to legend
   ## limit to selected hours
-  plt.xlim(left=datetime.strptime(f"19:40:00", "%H:%M:%S"),
-           right=datetime.strptime(f"20:40:00", "%H:%M:%S"))
+  # plt.xlim(left=datetime.strptime(f"19:40:00", "%H:%M:%S"),
+  #          right=datetime.strptime(f"20:40:00", "%H:%M:%S"))
   ## final show command
   plt.show()
 
