@@ -15,3 +15,7 @@ Run in `data-analysis -folder` with (if using anaconda):
 ```bash
 C:/anaconda/python.exe "c:/Users..your path../data-analysis/update_dataframe.py" 2026-05-05
 ```
+Update labels
+```bash
+C:/anaconda/python.exe "c:/Users..your path../data-analysis/read_diary_labels.py"
+```

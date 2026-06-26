@@ -15,3 +15,4 @@ data-collection/data-fetcher-node/.env
 data-collection/data-fetcher-node/server/logs
 data-analysis/dataframes
 data-analysis/jupyter/keras_models
+data-analysis/objects

@@ -6,6 +6,7 @@ print("read_diary_labels -script started.")
 import sys
 import pandas as pd
 import os
+import json
 from helpers import read_hr_samples_x_y_and_xsecs
 from helpers import read_v4_activity_samples_x_y_and_xsecs
 from helpers import get_steady_continuous_values
@@ -157,6 +158,15 @@ def main():
   print("ALL_EXERCISES:")
   for exer in ALL_EXERCISES:
     print(exer)
+  ## For now, saving found exercise-labels as json to file
+  data = {
+    "exercises": ALL_EXERCISES
+    }
+  if not os.path.exists("./objects"):
+    os.makedirs("./objects")
+  labels_filepath = os.path.join(".", "objects", "exercise-labels.json")
+  with open(labels_filepath, 'w') as f:
+    json.dump(data, f)
 
 # execute main-function
 main()
