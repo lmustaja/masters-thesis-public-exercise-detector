@@ -38,6 +38,69 @@ if arg1[4] != '-' or arg1[7] != '-':
   print("arg1 (date_str) format is incorrect! (dash places) was: "+str(arg1))
   exit()
 
+def to_pd_time(date_str, time_str):
+  # return pd.to_datetime(datetime.strptime(f"{time_str}", "%H:%M:%S"))
+  return pd.to_datetime(f"{date_str}T{time_str}")
+
+def get_exer_class(subtype):
+  exer_class = 1.0
+  if subtype == "light walking":
+    exer_class = 0.8
+  elif subtype == "light-moderate walking":
+    exer_class = 1.0
+  elif subtype == "moderate-high walking":
+    exer_class = 1.2
+  return exer_class
+
+def add_exercise_column_to_df(df, exercise):
+  exer_start = to_pd_time(exercise["date"], exercise["start"]).time()
+  exer_end = to_pd_time(exercise["date"], exercise["end"]).time()
+  subtype = exercise["subtype"] # light walking, light-moderate walking, moderate-high walking
+  exer_class = get_exer_class(subtype)
+  empty_class = 0.0
+  print("exercise_start = ", exer_start)
+  print("exercise_end   = ", exer_end)
+  ## insert column where timestamp matches between exer start - end
+  df['exercise'] = df['timestamp'].dt.time.apply(
+    lambda t: exer_class if exer_start <= t <= exer_end else empty_class
+  )
+
+
+import json
+def add_labels_to_dataframe(df, y, m, d): # dataframe, year, month, day
+  ## read labels to obj
+  labels_path = os.path.join(".", "objects", "exercise-labels.json")
+  exercises = []
+  try:
+    with open(labels_path) as f:
+      ldata = json.load(f)
+      print(ldata)
+      print("setting exercises array..")
+      exercises = ldata["exercises"]
+  except:
+    print(f"ERROR: error loading {labels_path}!!")
+  # print("exercises: ", exercises)
+  print("Exercises:")
+  today = f"{y}-{m}-{d}"
+  exercise_labels_found = False
+  for exer in exercises:
+    print(exer)
+    ## Pick only todays exercise if found.
+    print("today: ", today)
+    print("exer date: ", exer["date"])
+    if exer["date"] == today:
+      if not exercise_labels_found:
+        print("TODAY's exercise labels found (first time):")
+        print(exer)
+        ## Adding exercise column to df
+        add_exercise_column_to_df(df, exer)
+      else:
+        print("WARNING! found another exercise labels for today!! skipping..")
+        assert(False) # TODO: decide what to do in this case. ok for now.
+  print("df after (trying) adding exercise column: ")
+  print("df_hr_only.head = \n"+str(df.head()))
+
+
 ## MAIN
 
 def main():
@@ -74,6 +137,10 @@ def main():
   datafram = pd.DataFrame({'hr': hr_steady_y, 'v4_met': v4m_steady_y, 'timestamp': full_timestamps, 'dsecs': hr_steady_secs})
   datafram.head()
   print("df_hr_only.head = \n"+str(datafram.head()))
+
+  ## Let's read existing exercise-labels.json and add those to dataframe aswell.
+  add_labels_to_dataframe(datafram, year, month, day)
+
   ## SAVE Dataframe to file as .feather
   foldername="dataframes"
   dataframe_filepath = f"{foldername}/data_{year}-{month}-{day}.feather"
