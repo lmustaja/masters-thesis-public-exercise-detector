@@ -334,3 +334,40 @@ def read_v4_activity_samples_x_y_and_xsecs(month, day):
         arr_y = np.append(arr_y, metValue)
         arr_x_seconds = np.append(arr_x_seconds, metSeconds)
   return arr_x, arr_y, arr_x_seconds #, arr2_y no need for second y-array at the moment.
+
+def split_datestr_to_y_m_d_array(date_str):
+  date_split = date_str.split("-")
+  return date_split
+
+def is_datestr_before_datestr(date_str1, date_str2):
+  year1, month1, day1 = split_datestr_to_y_m_d_array(date_str1)
+  year2, month2, day2 = split_datestr_to_y_m_d_array(date_str2)
+  if year1 < year2:
+    return True
+  if year1==year2 and month1 < month2:
+    return True
+  if year1==year2 and month1==month2 and day1 < day2:
+    return True
+  return False
+
+
+
+## Quick-tests for helpers
+def quick_test_helpers():
+  print("Running quick-tests for helpers.py...")
+  assert(is_datestr_before_datestr("2025-05-05", "2026-05-05"))
+  assert(not is_datestr_before_datestr("2025-05-05", "2025-05-05"))
+  assert(is_datestr_before_datestr("2026-05-05", "2026-06-04"))
+  assert(is_datestr_before_datestr("2026-05-30", "2026-06-01"))
+  assert(is_datestr_before_datestr("2026-06-01", "2026-06-02"))
+  assert(not is_datestr_before_datestr("2026-06-02", "2026-06-02"))
+  assert(not is_datestr_before_datestr("2026-06-03", "2026-06-02"))
+  assert(not is_datestr_before_datestr("2026-06-26", "2026-03-31"))
+
+
+
+  print("helpers.py quick-tests ok.")
+
+
+## Test when loaded
+quick_test_helpers()

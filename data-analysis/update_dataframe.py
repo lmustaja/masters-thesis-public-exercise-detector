@@ -12,10 +12,14 @@ import sys
 import pandas as pd
 import os
 import time
+from datetime import datetime
 from helpers import read_hr_samples_x_y_and_xsecs
 from helpers import read_v4_activity_samples_x_y_and_xsecs
 from helpers import get_steady_continuous_values
 from helpers import dayseconds_to_fulldate_sampletime
+from helpers import sampletime_to_dayseconds
+from helpers import is_datestr_before_datestr
+from helpers import split_datestr_to_y_m_d_array
 
 start_ns = time.time_ns()
 
@@ -42,6 +46,113 @@ def to_pd_time(date_str, time_str):
   # return pd.to_datetime(datetime.strptime(f"{time_str}", "%H:%M:%S"))
   return pd.to_datetime(f"{date_str}T{time_str}")
 
+## For picking the data-string as array from exercise-samples -object (has sample_type, data, recording_rate)
+def pick_data_array(exercise_samples):
+  recording_rate = exercise_samples["recording_rate"]
+  sample_type = exercise_samples["sample_type"]
+  data_str = exercise_samples["data"]
+  data = data_str.split(",")
+  return data
+  
+
+## For picking sub-second (or over second) interval samples by second
+def pick_scaled(samples, second_of_exercise, total_seconds):
+  max_i = len(samples)-1
+  pick_i = int((len(samples) / total_seconds)*second_of_exercise)
+  return samples[pick_i]
+
+## Once same date exercise found, this adds hrs from it to given dataframe
+def add_exercise_hrs_to_dataframe(exercise, datafrm):
+  print("adding exercise hrs to dataframe..")
+  exer_start_date_str = exercise["start_time"][0:10] # '2026-06-26T20:08:50'
+  exer_start_time = exercise["start_time"].split("T")[1] #'2026-06-26T20:08:50'
+  raw_exer_duration = exercise["duration"] ## 'PT423.399S'
+  exer_duration_fsecs = raw_exer_duration.split("T")[1].split("S")[0]
+  # print("exercise duration seconds: ", exer_duration_fsecs)
+  exer_duration_secs = int(float(exer_duration_fsecs))
+  print("exercise duration int seconds: ", exer_duration_secs)
+  print(f"exercise date_str: {exer_start_date_str}")
+  print(f"exercise start time: {exer_start_time}")
+  exercise_samples = exercise["samples"]
+  hr_samples = []
+  ## picking hr_samples from samples
+  for e_samples in exercise_samples:
+    if e_samples["sample_type"] == 0:
+      print("e_samples = ", e_samples)
+      print("e_samples.data len = ", len(e_samples["data"]))
+      hr_samples = pick_data_array(e_samples)
+      print("Picked hr_samples len: ",len(hr_samples))
+  ## picking 1 sec scaled samples from detailed samples
+  picked_hr_samples_by_second = []
+  for sec in range(exer_duration_secs):
+    picked_sample = pick_scaled(hr_samples, sec, exer_duration_secs)
+    print("picked sample: ", picked_sample)
+    picked_hr_samples_by_second.append(picked_sample)
+  ## Lets pick sub-df of the exercise time
+  pd_start_time = to_pd_time(date_str=exer_start_date_str, time_str=exer_start_time)
+  start_datetime = datetime.strptime(f"{exer_start_time}", "%H:%M:%S")
+  start_time_as_dayseconds = sampletime_to_dayseconds(start_datetime)
+  end_time_as_dayseconds = start_time_as_dayseconds + exer_duration_secs
+  year, month, day = split_datestr_to_y_m_d_array(exer_start_date_str)
+  end_datetime = dayseconds_to_fulldate_sampletime(end_time_as_dayseconds, year, month, day)
+  print("end_datetime: ", end_datetime)
+  end_time = f"{end_datetime}".split(" ")[1]
+  pd_end_time = to_pd_time(exer_start_date_str, end_time)
+  sub_df = datafrm.loc[(datafrm['timestamp'] >= pd_start_time) & (datafrm['timestamp'] < pd_end_time)]
+  print("sub_df head = ", sub_df.head())
+  print("sub_df['timestamp'].values len: ", len(sub_df['timestamp'].values))
+  ## The resulting 10-sec interval df is for the duration of recorded exercise
+  ## lets replace those hr-values
+  sub_df_timestamps = sub_df['timestamp'].values
+  sub_df_dsecs = sub_df['dsecs'].values
+  sub_df_hrs = sub_df['hr'].values
+  max_pick_i = len(picked_hr_samples_by_second)-1
+  for i in range(len(sub_df_dsecs)):
+    before_hr_value = sub_df_hrs[i]
+    current_sub_df_dsecs = sub_df_dsecs[i]
+    hr_pick_i = int(current_sub_df_dsecs-start_time_as_dayseconds)
+    print("hr_pick_i = ", hr_pick_i)
+    assert(hr_pick_i>=0 and hr_pick_i<max_pick_i)
+    replace_hr_value = picked_hr_samples_by_second[hr_pick_i]
+    print(f"before hr value: {before_hr_value}. replacing with {replace_hr_value}")
+    
+    ## updating original dataframe with this timestamp with new value
+    current_timestamp = sub_df_timestamps[i]
+    datafrm.loc[datafrm['timestamp'] == current_timestamp, 'hr'] = float(replace_hr_value)
+  ## ALTERNATIVE WAY: 
+  # new_rows = pd.DataFrame([]) # create new rows as dataframe + concat to existing.
+  # datafrm = pd.concat(datafrm, new_rows, ignore_index=True)
+
+
+def add_recorded_exercises_hr_to_dataframe(datafrm, date_str):
+  print(f"Checking if recorded exercises for date_str: {date_str}...")
+  all_folder = os.path.join("..", "data-collection", "data", "all")
+  files = os.listdir(all_folder)
+  print("files in all/ folder: ", files)
+  found_same_date_exercise = False
+  for file_name in files:
+    if file_name.startswith("exercises-"):
+      file_date_str = file_name[10:10+10]
+      print(f"Testing if date_str:{date_str} is before file_date_str:{file_date_str}")
+      if is_datestr_before_datestr(date_str, file_date_str) and not found_same_date_exercise:
+        print(f"file {file_name} might have this dates exercise.. opening..")
+        ## == file date is either same or later == potentially has this date exercise
+        # try:
+        full_file_path = os.path.join("..", "data-collection", "data", "all", file_name)
+        with open(full_file_path) as f:
+          ldata = json.load(f)
+          print(ldata)
+          for exer in ldata:
+            print(f"exercise start_time: {exer["start_time"]}")
+            exer_start_date_str = exer["start_time"][0:10] # '2026-06-26T20:08:50'
+            if exer_start_date_str == date_str:
+              print("--SAME DATE EXERCISE FOUND! extracting hr data...")
+              found_same_date_exercise = True
+              add_exercise_hrs_to_dataframe(exer, datafrm)
+        # except:
+        #   print(f"ERROR: error loading {full_file_path}!!")
+  print(f"--- adding recorded exercise hrs done. {'DID find same date exercise! ' if found_same_date_exercise else ''}---")
+  
 def get_exer_class(subtype):
   exer_class = 1.0
   if subtype == "light walking":
@@ -137,6 +248,9 @@ def main():
   datafram = pd.DataFrame({'hr': hr_steady_y, 'v4_met': v4m_steady_y, 'timestamp': full_timestamps, 'dsecs': hr_steady_secs})
   datafram.head()
   print("df_hr_only.head = \n"+str(datafram.head()))
+  ## UPDATE hrs from recorded training too (because excluded from continuous-heartrate when recording (at least in M3))
+  print("Checking and adding recorded exercise hrs to df...") 
+  add_recorded_exercises_hr_to_dataframe(datafram, date_str)
 
   ## Let's read existing exercise-labels.json and add those to dataframe aswell.
   add_labels_to_dataframe(datafram, year, month, day)
