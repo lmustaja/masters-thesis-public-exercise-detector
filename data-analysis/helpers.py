@@ -118,7 +118,7 @@ def get_steady_continuous_values(input_arr_x_secs, input_arr_y, interval_secs):
       # reached next real sample xsecs - point to next sample
       loop_i=0
       if (pick_i<len(input_arr_x_secs)-1):
-        while (next_sample_xsecs+interval_secs)>input_arr_x_secs[pick_i] and loop_i<10:
+        while (pick_i<len(input_arr_x_secs)-1) and (next_sample_xsecs+interval_secs)>input_arr_x_secs[pick_i] and loop_i<10:
           loop_i+=1
           pick_i +=1 # find next suitable pos (over, or eq the interval higher)
           print("picking next [pick_i, loop_i] = "+str([pick_i, loop_i]))
