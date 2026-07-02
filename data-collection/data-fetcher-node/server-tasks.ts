@@ -23,7 +23,9 @@ import { validate_date_str } from "./common/validate";
 
 const LAST_CHECK_ENV_PARAM = "LAST_CHECK_TASK_EXECUTED";
 
-export const check_and_fetch_previous_v4_activities = async () => {
+export const check_and_fetch_previous_v4_activities = async (
+  ignore_last_checked = false,
+) => {
   logi(
     bright(
       green(
@@ -35,7 +37,7 @@ export const check_and_fetch_previous_v4_activities = async () => {
   // Quick return if recently checked
   const today_iso = get_ISO_today();
   const last_checked = get_env_param(LAST_CHECK_ENV_PARAM);
-  if (today_iso === last_checked) {
+  if (today_iso === last_checked && !ignore_last_checked) {
     logi(
       bright(
         cyan(

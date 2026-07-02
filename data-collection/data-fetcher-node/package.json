@@ -21,6 +21,7 @@
     "register-v3-user": "npm run build && ts-node tasks/register-user.ts",
     "run-v3-fetch": "npm run build && ts-node tasks/run-v3-fetching-task.ts",
     "get-v3-all-yesterday": "npm run build && ts-node tasks/run-fetch-v3-all-for-yesterday.ts",
+    "run-v4-fetch": "npm run build && ts-node tasks/run-v4-fetching-task.ts",
     "check-empties": "tsc && ts-node tasks/check-empty-data-files.ts",
     "fetch": "tsc && ts-node tasks/fetch-for-date.ts"
   },
