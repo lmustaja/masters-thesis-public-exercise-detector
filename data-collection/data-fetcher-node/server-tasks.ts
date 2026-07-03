@@ -103,6 +103,7 @@ const ENV_DATA_SAVE_PATH = "DATA_SAVE_BASE_PATH";
 const ENV_EMPTY_ACTIVITY = "EMPTY_ACTIVITY_DAYS"; // in format: =2026-05-05,2026-05-06
 const ENV_EMPTY_SLEEP = "EMPTY_SLEEP_DAYS"; // same format
 const ENV_EMPTY_RECHARGE = "EMPTY_NR_DAYS"; // same format
+const ENV_EMPTY_CONT_HR = "EMPTY_CONT_HR_DAYS"; // same format
 export const fetch_all_last_30_days_v3_data = async (log_to_file: boolean) => {
   logi("Checking and fetching last 30 days v3 data..", log_to_file);
   const data_base_path = get_env_param(ENV_DATA_SAVE_PATH);
@@ -155,7 +156,9 @@ export const fetch_all_last_30_days_v3_data = async (log_to_file: boolean) => {
     logW(
       "WARNING: There were " +
         String(total_missing) +
-        " missing v3 data files! fetching them next..",
+        " TOTAL missing v3 data files, from where " +
+        String(filtered_remaining) +
+        " were not filtered out as empties. Fetching them next..",
       log_to_file,
     );
     for (const key in filtered_fetch_map) {
@@ -221,6 +224,10 @@ export const get_empty_days = (type: string) => {
   }
   if (type === "nightly-recharge") {
     const env_days = get_env_param(ENV_EMPTY_RECHARGE);
+    return env_days ? days_str_to_arr(env_days) : [];
+  }
+  if (type === "continuous-heart-rate") {
+    const env_days = get_env_param(ENV_EMPTY_CONT_HR);
     return env_days ? days_str_to_arr(env_days) : [];
   }
   return [];

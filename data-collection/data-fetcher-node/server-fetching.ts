@@ -304,7 +304,9 @@ const _handle_v3_response = async (
     logi(bright(message), log_it);
   }
   if (res != null) {
-    if (is_success_status(respose_status)) {
+    const is_success = is_success_status(respose_status);
+    const is_json_parseable = respose_status == 200;
+    if (is_success && is_json_parseable) {
       let data: Record<string, string> | null = null;
       jsonRespToData(res)
         .then((parsed) => {
@@ -331,6 +333,8 @@ const _handle_v3_response = async (
             replace_file(filePath, str_data, true); // Just replacing any existing data file, log_to_file=true
           }
         });
+    } else if (is_success && respose_status == 204) {
+      logW("Response status was 204 (no content) - nothing parsed.");
     } else {
       // response status something else
       logD("res.body = " + JSON.stringify(res?.body));
