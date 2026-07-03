@@ -161,11 +161,19 @@ export const fetch_all_last_30_days_v3_data = async (log_to_file: boolean) => {
         " were not filtered out as empties. Fetching them next..",
       log_to_file,
     );
+    const max_n = filtered_remaining;
+    let n: number = 0;
     for (const key in filtered_fetch_map) {
       const data_type: string = key;
       const days = filtered_fetch_map[key];
       for (const day of days) {
-        logi(cyan(`Fetching '${data_type}' data for date ${day}`), log_to_file);
+        n += 1;
+        logi(
+          cyan(
+            `- ${n}/${max_n} - Fetching '${data_type}' data for date ${day}`,
+          ),
+          log_to_file,
+        );
         await delay_ms(100);
         // NOTE: adding 1 second delay for each request to not burst-send to API
         fetch_given_type_v3_data(data_type, day, log_to_file);
