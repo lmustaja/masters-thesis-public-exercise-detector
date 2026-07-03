@@ -335,6 +335,19 @@ def read_v4_activity_samples_x_y_and_xsecs(month, day):
         arr_x_seconds = np.append(arr_x_seconds, metSeconds)
   return arr_x, arr_y, arr_x_seconds #, arr2_y no need for second y-array at the moment.
 
+def is_hhmm_timestamp(timestmp):
+  if len(timestmp)!=5: return False
+  if timestmp[2]!=':': return False
+  split_tms = timestmp.split(":")
+  if len(split_tms)!=2: return False
+  if not split_tms[0].isnumeric(): return False
+  if not split_tms[1].isnumeric(): return False
+  hh = split_tms[0] 
+  mm = split_tms[1]
+  if int(hh)>23: return False 
+  if int(mm)>59: return False 
+  return True
+
 def split_datestr_to_y_m_d_array(date_str):
   date_split = date_str.split("-")
   return date_split
@@ -363,8 +376,18 @@ def quick_test_helpers():
   assert(not is_datestr_before_datestr("2026-06-02", "2026-06-02"))
   assert(not is_datestr_before_datestr("2026-06-03", "2026-06-02"))
   assert(not is_datestr_before_datestr("2026-06-26", "2026-03-31"))
-
-
+  ## Testing timestamp hhmm
+  assert(is_hhmm_timestamp("10:00"))
+  assert(is_hhmm_timestamp("10:01"))
+  assert(is_hhmm_timestamp("13:59"))
+  assert(is_hhmm_timestamp("23:59"))
+  assert(is_hhmm_timestamp("00:00"))
+  assert(not is_hhmm_timestamp("00:0"))
+  assert(not is_hhmm_timestamp("1:00"))
+  assert(not is_hhmm_timestamp("3:00"))
+  assert(not is_hhmm_timestamp("13:60"))
+  assert(not is_hhmm_timestamp("24:01"))
+  assert(not is_hhmm_timestamp("24:00"))
 
   print("helpers.py quick-tests ok.")
 
