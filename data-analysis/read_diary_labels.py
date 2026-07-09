@@ -158,6 +158,7 @@ def main():
   print("ALL_EXERCISES:")
   for exer in ALL_EXERCISES:
     print(exer)
+  print(f"Found {len(ALL_EXERCISES)} exercises labeled in diaries.")
   ## For now, saving found exercise-labels as json to file
   data = {
     "exercises": ALL_EXERCISES
