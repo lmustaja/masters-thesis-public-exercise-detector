@@ -20,6 +20,8 @@ hostwp/ == the pwd where container started
 podman run -it --gpus all --mount type=bind,source="$(pwd)",target=/workspace/hostwp -p 8888:8888 --name my-cuda128-tf-jupyter-gpu localhost/my-cuda128-tf-jupyter:2.0 
 ```
 
+- json to dataframes using `update_dataframe.py` (see ./data-analysis/readme.md)
+
 ### Troubleshooting
 
 - if podman machine has trouble starting, run: 
@@ -27,10 +29,9 @@ podman run -it --gpus all --mount type=bind,source="$(pwd)",target=/workspace/ho
 
 
 
-
 ### PLANNING
 
-- json to dataframes
+## Older references
 
 #### .json to dataframes
 
