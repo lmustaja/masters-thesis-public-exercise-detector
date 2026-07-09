@@ -143,9 +143,60 @@ export const send_v4_activity_get_request = (date_str: string) => {
     logE("v4_activity get returned null-promise!", true);
     return false; // no request sent!
   }
+  const file_name = "v4_activities";
   promise_response
     .then(async (res) => {
-      _handle_v4_activity_response(res, v4_activity_url, date_str);
+      _handle_v4_response(res, v4_activity_url, date_str, file_name, true);
+    })
+    .catch((reason) => {
+      logE(
+        "ERROR - error during fetch for url " +
+          v4_activity_url +
+          " . reason: " +
+          reason,
+        true,
+      );
+    });
+  // end of v4 activity request handling..
+  return true; // some requests sent.
+};
+
+//curl -X GET https://www.polaraccesslink.com/v4/data/continuous-samples
+// ?from=string&to=string&features=heart-rate-samples \
+// -H 'Accept: application/json' \
+// -H 'Authorization: Bearer {access-token}'
+export const send_v4_continuous_samples_get_request = (date_str: string) => {
+  logi(
+    yellow(
+      "- Start of: Sending v4 continuous samples request with date_str -function.. (date_str = " +
+        date_str +
+        ")",
+    ),
+    true,
+  );
+  const isValidDateStr = validate_date_str(date_str);
+  if (!isValidDateStr) {
+    logE(
+      "WARNING: was not valid date_str, not sending v4 request.. date_str = " +
+        date_str,
+      true,
+    );
+    return false; // false = no request sent.
+  }
+  // Parameters valid
+
+  // Request flow:
+  const features = "heart-rate-samples"; // string-list
+  const v4_activity_url = `/v4/data/continuous-samples?from=${date_str}&to=${date_str}&features=${features}`;
+  const promise_response = _send_v4_get(v4_activity_url);
+  if (promise_response == null) {
+    logE("v4 request get returned null-promise!", true);
+    return false; // no request sent!
+  }
+  const file_name = "v4_continuous-heart-rate";
+  promise_response
+    .then(async (res) => {
+      _handle_v4_response(res, v4_activity_url, date_str, file_name, true);
     })
     .catch((reason) => {
       logE(
@@ -208,25 +259,24 @@ export const _send_v4_get = async (
 };
 
 const BASE_DATA_PATH = get_env_param("DATA_SAVE_BASE_PATH");
-const _handle_v4_activity_response = async (
+const _handle_v4_response = async (
   res: Response | null,
-  v4_activity_url: string,
+  v4_url: string,
   date_str: string,
+  file_name: string,
+  log_it: boolean,
 ) => {
-  logi(
-    "Got response from " + v4_activity_url + ". Parsing next..",
-    LOG_TO_FILE,
-  );
+  logi("Got response from " + v4_url + ". Parsing next..", log_it);
   const respose_status = res?.status ?? -1;
   const status_success = respose_status == 200;
   const status_error = respose_status >= 400;
   const message = `response status: ${respose_status} `;
   if (status_success) {
-    logi(bright(green(message)), LOG_TO_FILE);
+    logi(bright(green(message)), log_it);
   } else if (status_error) {
-    logE(message, LOG_TO_FILE);
+    logE(message, log_it);
   } else {
-    logi(message, LOG_TO_FILE);
+    logi(message, log_it);
   }
   // logD("res.body = " + JSON.stringify(res?.body));
   if (res != null) {
@@ -234,9 +284,9 @@ const _handle_v4_activity_response = async (
       const data = await jsonRespToData(res);
       const str_data = JSON.stringify(data);
       logD("v4 response data = " + str_data);
-      const file_name = "v4_activities.json";
-      const filePath = BASE_DATA_PATH + "/" + date_str + "/" + file_name;
-      replace_file(filePath, str_data, true); // Just replacing any existing data file, log_to_file=true
+      const full_file_name = `${file_name}.json`;
+      const filePath = BASE_DATA_PATH + "/" + date_str + "/" + full_file_name;
+      replace_file(filePath, str_data, log_it); // Just replacing any existing data file, log_to_file=true
       // TODO: 3 - check if file exists already - (instead of pure replace)
     } else {
       // response status something else
@@ -246,7 +296,7 @@ const _handle_v4_activity_response = async (
       );
     }
   } else {
-    logW("WARNING - v4 response was null!", true);
+    logW("WARNING - v4 response was null!", log_it);
   }
 };
 

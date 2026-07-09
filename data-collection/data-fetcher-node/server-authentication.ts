@@ -16,6 +16,10 @@ import { getMilliseconds, getTimestamp } from "./common/dates";
 // encoded: https://auth.polar.com/oauth/authorize?client_id=YOUR_CLIENT_ID&response_type=code&scope=activity:read&redirect_uri=http%3A%2F%2Flocalhost%3A8081%2Fauthcode
 // NOTE: without redirect_uri: https://auth.polar.com/oauth/authorize?client_id=YOUR_CLIENT_ID&response_type=code&scope=activity:read
 
+// THIS WORKS v
+// https://auth.polar.com/oauth/authorize?client_id=YOUR_CLIENT_ID&response_type=code&scope=activity:read%20continuous_samples:read%20ppi_data:read
+// scopes: activity:read continuous_samples:read ppi_data:read (but url-endcoded spaces)
+
 // scopes:
 // Scopes
 // Scope	Description

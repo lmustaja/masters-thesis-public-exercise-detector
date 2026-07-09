@@ -16,6 +16,7 @@ import {
   get_v3_nightlyrecharge_for_date,
   get_v3_sleep_for_date,
   send_v4_activity_get_request,
+  send_v4_continuous_samples_get_request,
 } from "./server-fetching";
 import { get_env_param, update_env_param } from "./server-update-file";
 import { delay_ms } from "./common/timers";
@@ -251,6 +252,26 @@ export const days_str_to_arr = (days_str: string): Array<string> => {
     }
   }
   return arr;
+};
+
+export const fetch_given_type_v4_data = (
+  data_type: string,
+  date_str: string,
+  log_to_file: boolean,
+) => {
+  if (!validate_date_str(date_str)) {
+    logE(`ERROR: Not valid date_str: ${date_str}`, log_to_file);
+    return;
+  }
+  if (data_type === "v4_activity" || data_type === "v4_activities") {
+    send_v4_activity_get_request(date_str);
+  }
+  if (
+    data_type === "v4_continuous-heart-rate" ||
+    data_type === "v4_heart-rate"
+  ) {
+    send_v4_continuous_samples_get_request(date_str);
+  }
 };
 
 export const fetch_given_type_v3_data = (
