@@ -23,7 +23,8 @@
     "get-v3-all-yesterday": "npm run build && ts-node tasks/run-fetch-v3-all-for-yesterday.ts",
     "run-v4-fetch": "npm run build && ts-node tasks/run-v4-fetching-task.ts",
     "check-empties": "tsc && ts-node tasks/check-empty-data-files.ts",
-    "fetch": "tsc && ts-node tasks/fetch-for-date.ts"
+    "fetch": "tsc && ts-node tasks/fetch-for-date.ts",
+    "fetch-30-last": "tsc && ts-node tasks/fetch-type-for-last-30-days.ts"
   },
   "keywords": [
     "server",

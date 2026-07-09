@@ -22,7 +22,11 @@ const VALID_TYPES = [
   "sleep",
   "biosensing-skincontacts",
 ];
-const VALID_V4_TYPES = ["v4_activities", "v4_continuous-heart-rate"];
+const VALID_V4_TYPES = [
+  "v4_activities",
+  "v4_continuous-heart-rate",
+  "v4_ppi-samples",
+];
 const validate_args = (arg1: string, arg2: string) => {
   if (!validate_date_str(arg1)) {
     logE("Error: Non-valid date_str given, date_str = " + arg1, log_to_file);

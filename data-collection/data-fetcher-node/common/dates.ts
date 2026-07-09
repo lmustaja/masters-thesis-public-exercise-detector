@@ -24,3 +24,12 @@ export const get_ISO_day_with_diff_days = (
 export const get_ISO_yesterday = (_now = Date.now()) => {
   return get_ISO_day_with_diff_days(-1, _now);
 };
+
+export const get_ISO_diff_date_from_date_str = (
+  date_str: string,
+  diff_days: number,
+) => {
+  const date_as_date = new Date(date_str);
+  const date_as_ms = date_as_date.getTime();
+  return get_ISO_day_with_diff_days(diff_days, date_as_ms);
+};

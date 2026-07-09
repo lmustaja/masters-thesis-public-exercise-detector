@@ -16,6 +16,7 @@ import {
   filter_out_empties,
   get_last_30_iso_dates,
 } from "../server-tasks";
+import { get_ISO_diff_date_from_date_str } from "../common/dates";
 
 let assertions_run = 0;
 let assertions_succesful = 0;
@@ -206,6 +207,15 @@ describe("zz_temp_test.ts tests", () => {
   //     `days_str_to_arr should correctly parse the days to array! expected: ${expected} and actual: ${actual}`,
   //   );
   // });
+
+  test("picking earlier day from given date_str should work", () => {
+    const date_str = "2026-06-06";
+    // Act
+    const result = get_ISO_diff_date_from_date_str(date_str, -1);
+    // assert
+    const expected = "2026-06-05";
+    myAssert(result == expected, "Should be -1 day from date_str!");
+  });
 });
 
 const array_compare = <S>(arr1: Array<S>, arr2: Array<S>) => {

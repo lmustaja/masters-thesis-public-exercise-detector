@@ -17,6 +17,7 @@ import {
   get_v3_sleep_for_date,
   send_v4_activity_get_request,
   send_v4_continuous_samples_get_request,
+  send_v4_ppi_samples_get_request,
 } from "./server-fetching";
 import { get_env_param, update_env_param } from "./server-update-file";
 import { delay_ms } from "./common/timers";
@@ -272,6 +273,9 @@ export const fetch_given_type_v4_data = (
   ) {
     send_v4_continuous_samples_get_request(date_str);
   }
+  if (data_type === "v4_ppi-samples") {
+    send_v4_ppi_samples_get_request(date_str);
+  }
 };
 
 export const fetch_given_type_v3_data = (
@@ -337,13 +341,21 @@ export const check_and_fetch_previous_v3_activities_with_scripts = (
   });
 };
 
-export const get_last_30_iso_dates = (_now = Date.now()) => {
+export const get_last_x_iso_dates = (
+  last_days_amount = 30,
+  _now = Date.now(),
+) => {
   const iso_dates = []; // format '2026-05-05'
-  for (let i = 1; i < 30; i++) {
+  for (let i = 1; i < last_days_amount; i++) {
     const date_str = get_ISO_day_with_diff_days(-i, _now);
     iso_dates.push(date_str);
     logBrightyellow(date_str); // just for dev console
   }
+  return iso_dates;
+};
+
+export const get_last_30_iso_dates = (_now = Date.now()) => {
+  const iso_dates = get_last_x_iso_dates(30, _now); // format '2026-05-05'
   return iso_dates;
 };
 

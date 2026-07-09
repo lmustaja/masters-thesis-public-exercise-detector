@@ -11,7 +11,7 @@ import { validate_date_str } from "./common/validate";
 import { jsonRespToData } from "./common/requests";
 import { replace_file } from "./common/filehandler";
 import { get_env_param } from "./server-update-file";
-import { get_ISO_today } from "./common/dates";
+import { get_ISO_diff_date_from_date_str, get_ISO_today } from "./common/dates";
 
 export type OnFinallyCallback = () => void;
 
@@ -187,8 +187,8 @@ export const send_v4_continuous_samples_get_request = (date_str: string) => {
 
   // Request flow:
   const features = "heart-rate-samples"; // string-list
-  const v4_activity_url = `/v4/data/continuous-samples?from=${date_str}&to=${date_str}&features=${features}`;
-  const promise_response = _send_v4_get(v4_activity_url);
+  const v4_url = `/v4/data/continuous-samples?from=${date_str}&to=${date_str}&features=${features}`;
+  const promise_response = _send_v4_get(v4_url);
   if (promise_response == null) {
     logE("v4 request get returned null-promise!", true);
     return false; // no request sent!
@@ -196,18 +196,71 @@ export const send_v4_continuous_samples_get_request = (date_str: string) => {
   const file_name = "v4_continuous-heart-rate";
   promise_response
     .then(async (res) => {
-      _handle_v4_response(res, v4_activity_url, date_str, file_name, true);
+      _handle_v4_response(res, v4_url, date_str, file_name, true);
     })
     .catch((reason) => {
       logE(
-        "ERROR - error during fetch for url " +
-          v4_activity_url +
-          " . reason: " +
-          reason,
+        "ERROR - error during fetch for url " + v4_url + " . reason: " + reason,
         true,
       );
     });
-  // end of v4 activity request handling..
+  // end of v4 cont-hr request handling..
+  return true; // some requests sent.
+};
+
+// curl -X GET https://www.polaraccesslink.com/v4/data/ppi-samples
+//  ?from=string&to=string&features=samples \
+//  -H 'Accept: application/json' \
+//  -H 'Authorization: Bearer {access-token}'
+export const send_v4_ppi_samples_get_request = (date_str: string) => {
+  logi(
+    yellow(
+      "- Start of: Sending v4 PPI-samples request with date_str -function.. (date_str = " +
+        date_str +
+        ")",
+    ),
+    true,
+  );
+  const isValidDateStr = validate_date_str(date_str);
+  if (!isValidDateStr) {
+    logE(
+      "WARNING: was not valid date_str, not sending v4 request.. date_str = " +
+        date_str,
+      true,
+    );
+    return false; // false = no request sent.
+  }
+  // Parameters valid
+
+  // const prev_date_str = get_ISO_diff_date_from_date_str(date_str, -1);
+  const next_date_str = get_ISO_diff_date_from_date_str(date_str, +1);
+  // Request flow:
+  let file_name = "v4_ppi-samples";
+  const USE_DETAILED = true;
+  let v4_url = `/v4/data/ppi-samples?from=${date_str}&to=${next_date_str}`;
+  if (USE_DETAILED) {
+    const features = "samples"; // string-list
+    v4_url = `/v4/data/ppi-samples?from=${date_str}&to=${next_date_str}&features=${features}`;
+  } else {
+    file_name += "_simple";
+  }
+  // const v4_url = `/v4/data/ppi-samples?from=${date_str}&to=${date_str}`;
+  const promise_response = _send_v4_get(v4_url);
+  if (promise_response == null) {
+    logE("v4 request get returned null-promise!", true);
+    return false; // no request sent!
+  }
+  promise_response
+    .then(async (res) => {
+      _handle_v4_response(res, v4_url, date_str, file_name, true);
+    })
+    .catch((reason) => {
+      logE(
+        "ERROR - error during fetch for url " + v4_url + " . reason: " + reason,
+        true,
+      );
+    });
+  // end of v4 ppi-samples request handling..
   return true; // some requests sent.
 };
 
@@ -283,7 +336,11 @@ const _handle_v4_response = async (
     if (respose_status === 200) {
       const data = await jsonRespToData(res);
       const str_data = JSON.stringify(data);
-      logD("v4 response data = " + str_data);
+      if (!(file_name === "v4_ppi-samples")) {
+        logD("v4 response data = " + str_data);
+      } else {
+        logD("no printing for v4 ppi-samples (console overflow)");
+      }
       const full_file_name = `${file_name}.json`;
       const filePath = BASE_DATA_PATH + "/" + date_str + "/" + full_file_name;
       replace_file(filePath, str_data, log_it); // Just replacing any existing data file, log_to_file=true
@@ -294,6 +351,10 @@ const _handle_v4_response = async (
         "ERROR: received non-200 response! status was: " +
           String(respose_status),
       );
+      const data = await jsonRespToData(res);
+      const str_data = JSON.stringify(data);
+      logD("v4 response data = " + str_data);
+      // logD("Error res.body = " + String(JSON.stringify(res.body)));
     }
   } else {
     logW("WARNING - v4 response was null!", log_it);
