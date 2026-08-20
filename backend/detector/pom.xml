@@ -11,7 +11,7 @@
 	</parent>
 	<groupId>com.mythesis.atd</groupId>
 	<artifactId>detector</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.0.2-SNAPSHOT</version>
 	<name>detector</name>
 	<description/>
 	<url/>
@@ -145,36 +145,49 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<dependency>
+		<!-- <dependency>
 			<groupId>ai.djl.spring</groupId>
 			<artifactId>djl-spring-boot-starter-tensorflow-auto</artifactId>
 			<version>${djl.starter.version}</version>
-		</dependency>
-		<dependency>
+		</dependency> -->
+		<!-- <dependency>
 			<groupId>ai.djl.spring</groupId>
 			<artifactId>djl-spring-boot-starter-autoconfigure</artifactId>
 			<version>${djl.starter.version}</version>
-		</dependency>
+		</dependency> -->
 		<!-- DJL Core API -->
-		<!-- <dependency> -->
-		<!-- <groupId>ai.djl</groupId>
-			<artifactId>api</artifactId> -->
-		<!-- <version>0.31.0</version> -->
-		<!-- </dependency> -->
+		<dependency>
+			<groupId>ai.djl</groupId>
+			<artifactId>api</artifactId>
+			<version>0.31.0</version>
+			<!-- <version>${djl.starter.version}</version> -->
+		</dependency>
 		<!-- DJL TensorFlow Engine -->
-		<!-- <dependency> -->
-		<!-- <groupId>ai.djl.tensorflow</groupId> -->
-		<!-- <artifactId>tensorflow-engine</artifactId> -->
-		<!-- <version>0.31.0</version> -->
-		<!-- <scope>runtime</scope> -->
-		<!-- </dependency> -->
-		<!-- Automatic native libraries for CPU -->
-		<!-- <dependency> -->
-		<!-- <groupId>ai.djl.tensorflow</groupId> -->
-		<!-- <artifactId>tensorflow-native-cpu</artifactId> -->
-		<!-- <version>2.16.1</version> -->
-		<!-- <scope>runtime</scope> -->
-		<!-- </dependency> -->
+		<dependency>
+			<groupId>ai.djl.tensorflow</groupId>
+			<artifactId>tensorflow-engine</artifactId>
+			<version>0.31.0</version>
+			<!-- <version>${djl.starter.version}</version> -->
+			<scope>runtime</scope>
+		</dependency>
+		<!-- Automatic native libraries for CPU (linux, for container) -->
+		<dependency>
+			<groupId>ai.djl.tensorflow</groupId>
+			<artifactId>tensorflow-native-cpu</artifactId>
+			<version>2.16.1</version>
+			<!-- <version>2.10.1</version> -->
+			<classifier>linux-x86_64</classifier>
+			<scope>runtime</scope>
+		</dependency>
+		<!-- Automatic native libraries for CPU (Windows) -->
+		<dependency>
+			<groupId>ai.djl.tensorflow</groupId>
+			<artifactId>tensorflow-native-cpu</artifactId>
+			<version>2.16.1</version>
+			<!-- <version>2.10.1</version> -->
+			<classifier>win-x86_64</classifier>
+			<scope>runtime</scope>
+		</dependency>
 	</dependencies>
 	<build>
 		<plugins>

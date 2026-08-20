@@ -15,55 +15,64 @@ public class ActivityV4DTO {
 
   private List<ActivityDays> activityDays;
 
-  private static class ActivityDays {
-
+  @Data
+  public static class ActivityDays {
     private LocalDate date;
-    private ActivitiesPerDevice activitiesPerDevice;
+    private List<ActivitiesPerDevice> activitiesPerDevice;
   }
 
-  private static class ActivitiesPerDevice {
+  @Data
+  public static class ActivitiesPerDevice {
     private DeviceReference deviceReference;
     private List<AllActivitySamples> activitySamples;
   }
 
-  private static class DeviceReference {
+  @Data
+  public static class DeviceReference {
     private String deviceId;
   }
 
-  private static class AllActivitySamples {
+  @Data
+  public static class AllActivitySamples {
     private List<SportInfo> sportInfos;
     private List<ActivityInfo> activityInfos;
     private List<InactivityInfo> inactivityInfos;
-    private List<StepSamples> stepSamples;
+    private StepSamples stepSamples;
+    private MetSamples metSamples;
   }
 
-  private static class SportInfo {
+  @Data
+  public static class SportInfo {
     private Integer factor;
     private String time;
   }
 
-  private static class ActivityInfo {
+  @Data
+  public static class ActivityInfo {
     private ActivityClass activityClass;
     private String time;
     private Integer factor;
   }
 
-  private static enum ActivityClass {
+  public static enum ActivityClass {
     ACTIVITY_CLASS_NON_WEAR, ACTIVITY_CLASS_SLEEP, ACTIVITY_CLASS_LIGHT, ACTIVITY_CLASS_SEDENTARY,
     ACTIVITY_CLASS_CONTINUOUS_MODERATE, ACTIVITY_CLASS_CONTINUOUS_VIGOROUS
   }
 
-  private static class InactivityInfo {
+  @Data
+  public static class InactivityInfo {
     private String time;
   }
 
-  private static class StepSamples {
+  @Data
+  public static class StepSamples {
     private String startTime;
     private Integer interval;
     private List<Integer> steps;
   }
 
-  private static class MetSamples {
+  @Data
+  public static class MetSamples {
     private String startTime;
     private Integer interval;
     private List<Float> mets;

@@ -1,6 +1,6 @@
 services:
   detector:
-    image: docker.io/library/detector:0.0.1-SNAPSHOT
+    image: docker.io/library/detector:0.0.2-SNAPSHOT
     ports:
     - "8085:8080"
 
