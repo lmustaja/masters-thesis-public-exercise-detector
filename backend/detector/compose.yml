@@ -3,3 +3,10 @@ services:
     image: docker.io/library/detector:0.0.1-SNAPSHOT
     ports:
     - "8085:8080"
+
+    volumes:
+      # mapping resources/models to container folder
+      - ./src/main/resources/models:/app/models
+    environment:
+      # remapped model path (env-var) in container
+      - MODEL_PATH=/app/models/LM_SAM_V1.22_mass_tr_7.1_1.5k_e87.0_o2.4_414.420.529.603.606._8.12.tf
