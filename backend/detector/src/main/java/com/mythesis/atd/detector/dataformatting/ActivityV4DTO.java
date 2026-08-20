@@ -13,10 +13,10 @@ import lombok.NoArgsConstructor;
 @SuppressWarnings("unused") // used in requestBody input parameters runtime
 public class ActivityV4DTO {
 
-  private List<ActivityDays> activityDays;
+  private List<ActivityDay> activityDays;
 
   @Data
-  public static class ActivityDays {
+  public static class ActivityDay {
     private LocalDate date;
     private List<ActivitiesPerDevice> activitiesPerDevice;
   }

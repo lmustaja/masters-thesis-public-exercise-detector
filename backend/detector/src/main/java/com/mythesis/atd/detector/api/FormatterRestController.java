@@ -25,11 +25,11 @@ public class FormatterRestController {
   }
 
   @PostMapping("/v4_activities")
-  public ResponseEntity<List<Float>> formatV4ActivitiesToMetsInputArray(@RequestBody ActivityV4DTO v4_activities) {
+  public ResponseEntity<float[]> formatV4ActivitiesToMetsInputArray(@RequestBody ActivityV4DTO v4_activities) {
     System.out.println("FormatterRestController: formatting v4 activities: " + v4_activities.toString().hashCode());
-    List<Float> mets = DataFormatter.pickMetsToMinuteIntervalFloats(v4_activities);
+    float[] mets = DataFormatter.pickMetsToMinuteIntervalFloats(v4_activities);
     // DEBUGGING: log out mets size
-    System.out.println("FormatterRestController: mets.size() = " + mets.size());
+    System.out.println("FormatterRestController: mets.length = " + mets.length);
     return ResponseEntity.ok().body(mets);
   }
 
