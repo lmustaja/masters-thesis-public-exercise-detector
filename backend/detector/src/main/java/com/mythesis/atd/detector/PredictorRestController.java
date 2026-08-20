@@ -1,5 +1,8 @@
 package com.mythesis.atd.detector;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,16 +30,26 @@ public class PredictorRestController {
   @PostMapping("/single")
   public ResponseEntity<PredictionResponse> getSinglePrediction(@RequestBody float[][] input) {
     float prob = predictionService.predictSingle(input);
-    PredictionResponse resp = new PredictionResponse(prob);
+    List<Float> probList = new ArrayList<>();
+    probList.add(prob);
+    PredictionResponse resp = new PredictionResponse(probList);
+    return ResponseEntity.ok().body(resp);
+  }
+
+  @PostMapping("/batch")
+  public ResponseEntity<PredictionResponse> getBatchPrediction(@RequestBody List<float[][]> inputBatch) {
+    List<Float> probList = predictionService.predictBatch(inputBatch);
+
+    PredictionResponse resp = new PredictionResponse(probList);
     return ResponseEntity.ok().body(resp);
   }
 
   @Data
   public static class PredictionResponse {
-    private float probability;
+    private List<Float> probabilities;
 
-    public PredictionResponse(float probability) {
-      this.probability = probability;
+    public PredictionResponse(List<Float> probabilities) {
+      this.probabilities = probabilities;
     }
 
   }
