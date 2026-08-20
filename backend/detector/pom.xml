@@ -29,6 +29,9 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<jna.version>5.3.0</jna.version>
+		<!-- Required to override default JNA version for Spring Boot parent-->
+		<djl.starter.version>0.26</djl.starter.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -141,6 +144,36 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>ai.djl.spring</groupId>
+			<artifactId>djl-spring-boot-starter-tensorflow-auto</artifactId>
+			<version>${djl.starter.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>ai.djl.spring</groupId>
+			<artifactId>djl-spring-boot-starter-autoconfigure</artifactId>
+			<version>${djl.starter.version}</version>
+		</dependency>
+		<!-- DJL Core API -->
+		<!-- <dependency> -->
+		<!-- <groupId>ai.djl</groupId>
+			<artifactId>api</artifactId> -->
+		<!-- <version>0.31.0</version> -->
+		<!-- </dependency> -->
+		<!-- DJL TensorFlow Engine -->
+		<!-- <dependency> -->
+		<!-- <groupId>ai.djl.tensorflow</groupId> -->
+		<!-- <artifactId>tensorflow-engine</artifactId> -->
+		<!-- <version>0.31.0</version> -->
+		<!-- <scope>runtime</scope> -->
+		<!-- </dependency> -->
+		<!-- Automatic native libraries for CPU -->
+		<!-- <dependency> -->
+		<!-- <groupId>ai.djl.tensorflow</groupId> -->
+		<!-- <artifactId>tensorflow-native-cpu</artifactId> -->
+		<!-- <version>2.16.1</version> -->
+		<!-- <scope>runtime</scope> -->
+		<!-- </dependency> -->
 	</dependencies>
 	<build>
 		<plugins>
