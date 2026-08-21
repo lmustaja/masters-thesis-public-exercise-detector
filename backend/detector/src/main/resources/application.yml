@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: detector
+  flyway:
+    enabled: false
+
+app:
+  # using env-var MODEL_PATH if it exists, otherwise following path.
+  model-path: ${MODEL_PATH:src/main/resources/models/LM_SAM_V1.22_mass_tr_7.1_1.5k_e87.0_o2.4_414.420.529.603.606._8.12.tf}

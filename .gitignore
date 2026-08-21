@@ -16,3 +16,5 @@ data-collection/data-fetcher-node/server/logs
 data-analysis/dataframes
 data-analysis/jupyter/keras_models
 data-analysis/objects
+backend/detector/src/main/resources/models
+backend/detector/src/test/java/com/mythesis/atd/detector/testdata
