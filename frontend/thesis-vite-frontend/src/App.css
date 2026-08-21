@@ -70,6 +70,65 @@
   }
 }
 
+.column {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  flex-direction: row;
+}
+.chart {
+  display: flex;
+}
+.input-area-and-chart {
+  min-width: 99%;
+  min-height: 90%;
+}
+.json-input-container {
+  flex: 1 1 auto;
+}
+.chart-container-big {
+  flex: 2 1 auto;
+  /* flex: 80%; */
+  /* justify-self: stretch; */
+  /* justify-content: stretch; */
+  
+  /* background-color: rgb(69, 25, 25); */
+  .json-chart {
+    min-width: 100%;
+    min-height: 50dvh;
+    .chart-wrapper {
+      min-width: 100%;
+      min-height: 50dvh;
+      canvas {
+        width: 900px;
+      }
+    }
+  }
+}
+
+
+.button-wrapper {
+  padding: 4px;
+}
+
+.text-input-wrapper {
+  /* align-items: start; */
+  /* justify-content: end; */
+  /* padding: 2px; */
+  color: #41cd95; /* label-color */
+  /* float: left; */
+  min-width: 100px;
+  min-height: 50px;
+
+  .input-label input {
+    /* background-color: blue; */
+    /* flex-grow: 10; */
+    color: red;
+  }
+}
+
 #next-steps {
   display: flex;
   border-top: 1px solid var(--border);

@@ -1,12 +1,14 @@
-import type { ReactElement } from "react"
+import type { ReactElement } from "react";
 
-export const ViteButton = ({count, setCount}): ReactElement => {
+export type ButtonProps = {
+  text: string;
+  onClick: () => void;
+};
 
-  return <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-}
+export const ViteButton = ({ text, onClick }: ButtonProps): ReactElement => {
+  return (
+    <button type="button" className="counter" onClick={() => onClick()}>
+      {text}
+    </button>
+  );
+};
