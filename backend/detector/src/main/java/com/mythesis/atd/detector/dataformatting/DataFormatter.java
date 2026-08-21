@@ -1,8 +1,11 @@
 package com.mythesis.atd.detector.dataformatting;
 
+import java.time.LocalTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+
+import com.mythesis.atd.detector.dataformatting.ContinuousHeartrateDTO.HeartRateSample;
 
 import jakarta.annotation.PostConstruct;
 
@@ -55,4 +58,46 @@ public class DataFormatter {
     return resultArray;
   }
 
+  public static float[] pickHrsToMinuteIntervalFloats(ContinuousHeartrateDTO cont_heartrate) {
+    System.out.println("DataFormatter: - continuous-heartrate date = " + cont_heartrate.getDate());
+    List<HeartRateSample> hr_samples = cont_heartrate.getHeart_rate_samples();
+    // Debugging - print out first sample time
+    LocalTime ltime = hr_samples.get(0).getSample_time();
+    System.out.println("DataFormatter: - first hr-sample sample_time: " + ltime);
+    System.out.println("DataFormatter: - first hr-sample sample_time.toString(): " + ltime.toString());
+    System.out.println("DataFormatter: - first hr-sample sample_time.class.getName(): " + (ltime.getClass().getName()));
+    float[] resultArray = convertHeartRateSamplesToHrMinuteIntervalFloats(hr_samples);
+    System.out.println("DataFormatter: - hr resultArray.length: " + resultArray.length);
+    return resultArray;
+  }
+
+  private static float[] convertHeartRateSamplesToHrMinuteIntervalFloats(List<HeartRateSample> heartRateSamples) {
+    assert heartRateSamples.size() > 0;
+    int next_sample_index = 0;
+    int previousValidHrValue = heartRateSamples.get(0).getHeart_rate().intValue();
+    float[] dayMinuteHrArray = new float[60 * 24]; // every minute of the day
+    for (int hour = 0; hour < 24; hour++) {
+      HeartRateSample nextHrSample = heartRateSamples.get(next_sample_index);
+      for (int minute = 0; minute < 60; minute++) {
+        // for (int second=0; second<60; second++) {
+        // } // seconds can be ignored for minute-interval values,
+        // picking first available for that minute
+        if (nextHrSample.getSample_time().getHour() == hour && nextHrSample.getSample_time().getMinute() == minute) {
+          // new valid sample found for this minute - setting new next
+          previousValidHrValue = nextHrSample.getHeart_rate().intValue(); // new valid hr until next matching sample
+                                                                          // time
+          while (nextHrSample.getSample_time().getMinute() == minute
+              && next_sample_index + 1 < heartRateSamples.size()) {
+            next_sample_index++; // picking next hr sample - until minute differs
+            nextHrSample = heartRateSamples.get(next_sample_index);
+          }
+        }
+        // using previous valid by default - as should by Polar samples definition.
+        // for every minute - adding previous valid hr value for continuous
+        // minute-interval hr array
+        dayMinuteHrArray[hour * 60 + minute] = (float) (previousValidHrValue);
+      }
+    }
+    return dayMinuteHrArray;
+  }
 }
