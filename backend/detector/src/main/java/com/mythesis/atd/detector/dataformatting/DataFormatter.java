@@ -1,6 +1,7 @@
 package com.mythesis.atd.detector.dataformatting;
 
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -69,6 +70,25 @@ public class DataFormatter {
     float[] resultArray = convertHeartRateSamplesToHrMinuteIntervalFloats(hr_samples);
     System.out.println("DataFormatter: - hr resultArray.length: " + resultArray.length);
     return resultArray;
+  }
+
+  public static List<float[][]> combineHrsAndMetsTo30MinWindowedBatches(float[] hrsPerMin, float[] metsPerMin) {
+    assert hrsPerMin.length == 1440; // == total minutes per day
+    assert hrsPerMin.length == metsPerMin.length;
+    List<float[][]> fullListOf30MinWindows = new ArrayList<>(24 * 60);
+    int halfSize = 30 / 2;
+    for (int i = halfSize; i < hrsPerMin.length - halfSize; i++) {
+      // picking every 30min window, starting from the first 30
+      float[][] hrsAndMets30MinWindow = new float[2][30];
+      for (int j = 0; j < 30; j++) {
+        int pick_index = i - halfSize + j; // == window pos minus half-offset, plus current j inside window
+        hrsAndMets30MinWindow[0][j] = hrsPerMin[pick_index];
+        hrsAndMets30MinWindow[1][j] = metsPerMin[pick_index];
+      }
+      // then - add each 30min window/batch to full list
+      fullListOf30MinWindows.add(hrsAndMets30MinWindow);
+    }
+    return fullListOf30MinWindows;
   }
 
   private static float[] convertHeartRateSamplesToHrMinuteIntervalFloats(List<HeartRateSample> heartRateSamples) {
