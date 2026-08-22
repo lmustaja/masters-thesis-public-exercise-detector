@@ -19,17 +19,19 @@ export type ApiDataFormattersProps = {
   label?: string;
 };
 
+export const ID_V3_HR_INPUT = "v3_heartrate_input";
+export const ID_V4_ACTIVITY_INPUT = "v4_activity_input";
 export const ID_COMBINED_INPUT = "combined_hrsandmets";
 export const ID_COMBINED_BATCHED = "combined_batched_for_predict";
 
 export default function ApiDataFormatters({
-  label = "API data formatters",
+  label = "API data formatters - First: format to min-interval-arrays..",
 }: ApiDataFormattersProps) {
   // Define result holders
   const [resultHr, setResultHr] = React.useState<Array<number>>([]);
   const [resultMets, setResultMets] = React.useState<Array<number>>([]);
 
-  const { setValue: setJsonValue } = useContext(JsonContext);
+  const { setValue: setJsonValue, setPlaceholder } = useContext(JsonContext);
 
   const onEitherFormattedResultReady = React.useCallback(
     (hrs: Array<number>, mets: Array<number>) => {
@@ -86,47 +88,61 @@ export default function ApiDataFormatters({
     [setJsonValue],
   );
 
+  React.useEffect(() => {
+    // on-load, set placeholders
+    setPlaceholder(
+      ID_V3_HR_INPUT,
+      '{\n  "polar_user": "https://polaraccesslink.com/v3/users/12345678",\n  "date": "2026-08-17",\n  "heart_rate_samples": [\n    { "heart_rate": 72, "sample_time": "00:02:20" },\n    { "heart_rate": 70, "sample_time": "00:07:19" },\n    { "heart_rate": 71, "sample_time": "00:12:20" },\n    { "heart_rate": 70, "sample_time": "00:17:20" },\n    { "heart_rate": 69, "sample_time": "00:22:21" },',
+    );
+
+    // set v4 activity placeholder
+    setPlaceholder(
+      ID_V4_ACTIVITY_INPUT,
+      '{\n "activityDays": [{\n    "date": "2026-08-17",\n    "activitiesPerDevice": [{\n      "deviceReference": { "deviceId": "012AB345" },\n      "activitySamples": [{...}]\n    }]\n  }]\n}',
+    );
+    // set combined arrays placeholder
+    setPlaceholder(
+      ID_COMBINED_INPUT,
+      '{\n  "hrs": [60,60,61,61,61..],\n  "mets": [1.250,1.5,1.750,1.875...]\n}',
+    );
+  }, [setPlaceholder]);
+
   return (
     <div className="json-formatters-column col full-width">
       <label>{label}</label>
       <div className="json-formatters-first row full-width">
         <div className="json-input-container conthr-json">
           <JsonFetchArea
-            jsonId="v3_cont_hr_json"
+            jsonId={ID_V3_HR_INPUT}
             fetchUrl="/api/format/continuous_heartrate"
             label="v3 continuous-heartrate"
             onSuccessResponse={(resp: Response) =>
               onHrFormatSuccessResponse(resp)
             }
           />
-          <div>
-            <label>
-              {resultHr
-                ? "result: " + JSON.stringify(resultHr).substring(0, 20) + "..."
-                : ""}
-            </label>
-          </div>
+          <label className="result-label">
+            {resultHr
+              ? "result: " + JSON.stringify(resultHr).substring(0, 20) + "..."
+              : ""}
+          </label>
         </div>
         <div className="json-input-container v4act-json">
           <JsonFetchArea
-            jsonId="v4_act_json"
+            jsonId={ID_V4_ACTIVITY_INPUT}
             fetchUrl="/api/format/v4_activities"
             label="v4 activities"
             onSuccessResponse={(resp: Response) =>
               onMetsFormatSuccessResponse(resp)
             }
           />
-          <div>
-            <label>
-              {resultHr
-                ? "result: " +
-                  JSON.stringify(resultMets).substring(0, 20) +
-                  "..."
-                : ""}
-            </label>
-          </div>
+          <label className="result-label">
+            {resultHr
+              ? "result: " + JSON.stringify(resultMets).substring(0, 20) + "..."
+              : ""}
+          </label>
         </div>
       </div>
+      <label>{"..Then combine the arrays to 30min-window-batches:"}</label>
       <div className="json-formatters-second row">
         <div className="json-input-container combined-raw">
           <JsonFetchArea

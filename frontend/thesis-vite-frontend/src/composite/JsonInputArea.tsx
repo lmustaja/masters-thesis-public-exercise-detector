@@ -22,8 +22,9 @@ export default function JsonInputArea({
   onJsonSubmit,
   submitButtonText,
 }: JsonInputAreaProps) {
-  const { values } = useContext(JsonContext);
+  const { values, placeholders } = useContext(JsonContext);
   const textAreaValue = values?.[jsonId] ?? "";
+  const textAreaPlaceholder = placeholders?.[jsonId] ?? "";
   const onSubmit = React.useCallback(
     (textValue) => {
       console.log("submitting given json: " + textValue);
@@ -35,7 +36,11 @@ export default function JsonInputArea({
 
   return (
     <div className="json-input-area column">
-      <TextArea jsonId={jsonId} label={label} />
+      <TextArea
+        jsonId={jsonId}
+        label={label}
+        placeholder={textAreaPlaceholder ?? ""}
+      />
       {beforeButtonNode ?? beforeButtonNode}
       <div className="button-wrapper">
         <ViteButton

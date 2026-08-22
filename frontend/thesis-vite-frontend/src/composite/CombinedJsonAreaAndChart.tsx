@@ -2,30 +2,11 @@ import JsonInputArea from "./JsonInputArea";
 import ChartFromData, { type DataSets } from "./ChartFromJson";
 import React from "react";
 import { ID_PREDICTOR_OUTPUT } from "./ApiPredictorInput";
+import { dayMinuteToHHmmString } from "../helpers/dayMinuteToHHmmString";
+// import type { Chart } from "chart.js";
 
 export type CombinedJsonAreaAndChartProps = {
   label?: string;
-};
-
-const zeroPadded = (str: string | number, am: number = 2): string => {
-  const str2: string = `${str}`;
-  if (str2.length < am) {
-    let zeroes: string = "0";
-    while (zeroes.length + str2.length < am) {
-      zeroes += "0";
-    }
-    return zeroes + str2;
-  }
-  return str2;
-};
-
-const dayMinuteToHHmmString = (i: number, onlySharpHours = true): string => {
-  const hh = Math.floor(i / 60);
-  const mm = i - hh * 60;
-  if (onlySharpHours && mm !== 0) {
-    return "";
-  }
-  return `${zeroPadded(hh)}:${zeroPadded(mm)}`;
 };
 
 export type BarLabelsAndValues = {
@@ -49,7 +30,7 @@ export default function CombinedJsonAreaAndChart({
         if (parsedJson?.probabilities) {
           const values: Array<number> = parsedJson["probabilities"];
           const labels: Array<string> = values.map(
-            (_val, i) => `${dayMinuteToHHmmString(i)}`,
+            (_val, i) => `${dayMinuteToHHmmString(i, +15, true)}`,
           );
           setBarLabelsAndValues({
             labels,

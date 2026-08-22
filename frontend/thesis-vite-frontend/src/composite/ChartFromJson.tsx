@@ -7,8 +7,10 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
+import Zoom from "chartjs-plugin-zoom";
 // import "chart.js/auto";
 import { Bar } from "react-chartjs-2";
+import { dayMinuteToHHmmString } from "../helpers/dayMinuteToHHmmString";
 
 ChartJS.register(
   CategoryScale,
@@ -17,11 +19,38 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
+  Zoom,
 );
 
 const options = {
   responsive: true,
   plugins: {
+    zoom: {
+      pan: {
+        enabled: true,
+        mode: "x" as const,
+      },
+      zoom: {
+        wheel: {
+          enabled: true,
+        },
+        pinch: {
+          enabled: true,
+        },
+        mode: "x" as const,
+      },
+    },
+    tooltip: {
+      callbacks: {
+        title: () => {
+          return;
+        },
+        label: (ttItem) =>
+          `${dayMinuteToHHmmString(ttItem.dataIndex, +15, false)}   ${ttItem.parsed.y}`,
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        afterBody: (_ttItems) => "", //ttItems[0].label,
+      },
+    },
     legend: {
       position: "top" as const,
       labels: {
@@ -48,11 +77,14 @@ const options = {
     x: {
       grid: {
         // display: false,
-        drawTicks: true,
-        tickLenght: 4,
+        // drawTicks: true,
+        // tickLenght: 4,
       },
       ticks: {
+        display: true,
         autoSkip: false,
+        // autoSkip: true,
+        // maxTicksLimit: 10,
         font: {
           size: 16,
         },

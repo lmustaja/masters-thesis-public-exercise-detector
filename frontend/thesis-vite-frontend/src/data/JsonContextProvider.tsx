@@ -3,6 +3,7 @@ import { JsonContext, type JsonMap } from "./JsonContext";
 
 export const JsonProvider = ({ children }: { children: ReactNode }) => {
   const [values, setValues] = useState<JsonMap>({});
+  const [placeholders, setPlaceholders] = useState<JsonMap>({});
 
   const getValue = useCallback(
     (id: string) => values[id] ?? "{}", // default empty object
@@ -21,8 +22,21 @@ export const JsonProvider = ({ children }: { children: ReactNode }) => {
     });
   }, []);
 
+  const setPlaceholder = useCallback((id: string, value: string) => {
+    setPlaceholders((prev) => ({ ...prev, [id]: value }));
+  }, []);
+
   return (
-    <JsonContext.Provider value={{ values, getValue, setValue, resetValue }}>
+    <JsonContext.Provider
+      value={{
+        values,
+        placeholders,
+        getValue,
+        setValue,
+        resetValue,
+        setPlaceholder,
+      }}
+    >
       {children}
     </JsonContext.Provider>
   );
