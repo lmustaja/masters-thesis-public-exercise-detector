@@ -50,7 +50,9 @@ export default function ApiDataFormatters({
     async (resp: Response) => {
       const body: Array<number> = await resp.json();
       if (body) {
-        console.log("body: " + body);
+        console.log(
+          "hr-format result body.len: " + JSON.stringify(body).length,
+        );
         const new_hr_results = Array.from(body);
         setResultHr(new_hr_results);
         onEitherFormattedResultReady(new_hr_results, resultMets);
@@ -62,7 +64,9 @@ export default function ApiDataFormatters({
     async (resp: Response) => {
       const body: Array<number> = await resp.json();
       if (body) {
-        console.log("body: " + body);
+        console.log(
+          "mets-format result body.len: " + JSON.stringify(body).length,
+        );
         const new_mets_results = Array.from(body);
         setResultMets(new_mets_results);
         onEitherFormattedResultReady(resultHr, new_mets_results);
@@ -75,7 +79,7 @@ export default function ApiDataFormatters({
     async (resp: Response) => {
       const body = await resp.json();
       if (body) {
-        console.log("combined-format body: " + body);
+        console.log("combined-format body.len: " + JSON.stringify(body).length);
         setJsonValue(ID_COMBINED_BATCHED, JSON.stringify(body));
       }
     },

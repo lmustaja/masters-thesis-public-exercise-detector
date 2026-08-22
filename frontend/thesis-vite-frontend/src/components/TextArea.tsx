@@ -18,7 +18,7 @@ export default function TextArea({
   const [_focus, setFocused] = useState<boolean>(false);
   const { values, setValue } = useContext(JsonContext);
   const value = values?.[jsonId] ?? "";
-  console.log("TextArea." + jsonId + ".value= " + value);
+  // console.log("TextArea." + jsonId + ".value= " + value);
 
   return (
     <div className="text-input-wrapper column">
