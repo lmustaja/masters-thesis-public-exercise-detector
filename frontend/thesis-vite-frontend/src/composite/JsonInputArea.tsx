@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, type ReactNode } from "react";
 import TextArea from "../components/TextArea";
 import { ViteButton } from "../components/ViteButton";
 import { JsonContext } from "../data/JsonContext";
@@ -8,6 +8,7 @@ export type JsonInputAreaProps = {
   label?: string;
   statusText?: string;
   extraStatusClassNames?: string;
+  beforeButtonNode?: ReactNode;
   onJsonSubmit?: (val: string) => void;
   submitButtonText?: string;
 };
@@ -17,6 +18,7 @@ export default function JsonInputArea({
   label = "Put json body content here:",
   statusText,
   extraStatusClassNames,
+  beforeButtonNode,
   onJsonSubmit,
   submitButtonText,
 }: JsonInputAreaProps) {
@@ -25,6 +27,7 @@ export default function JsonInputArea({
   const onSubmit = React.useCallback(
     (textValue) => {
       console.log("submitting given json: " + textValue);
+      console.log("given json.length: " + textValue.length);
       onJsonSubmit?.(textValue);
     },
     [onJsonSubmit],
@@ -33,6 +36,7 @@ export default function JsonInputArea({
   return (
     <div className="json-input-area column">
       <TextArea jsonId={jsonId} label={label} />
+      {beforeButtonNode ?? beforeButtonNode}
       <div className="button-wrapper">
         <ViteButton
           text={submitButtonText ?? `submit?`}

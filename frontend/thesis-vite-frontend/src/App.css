@@ -81,8 +81,18 @@
 .full-width {
   min-width: 100%;
 }
+.text-area {
+  min-height: 70px;
+}
+.h300 {
+  min-height: 300px;
+}
+.result-label {
+  font-size: medium;
+}
 .chart {
   display: flex;
+  justify-self: center;
 }
 .input-area-and-chart {
   min-width: 99%;
@@ -93,6 +103,10 @@
 }
 .status-text-label {
   padding: 10px;
+}
+.fetch-url-label {
+  font-size: small;
+  font-style: italic;
 }
 .status-text-label.success {
   color: #63b12b;
@@ -124,9 +138,19 @@
   }
 }
 
+.divider {
+  min-width: 100%;
+  border-top: dashed 1px;
+  border-color: #6f7e72;
+  /* padd: 10px; */
+  /* border: solid 1px; */
+  /* color: #41cd95; */
+  /* background-color: red; */
+}
 
 .button-wrapper {
-  padding: 4px;
+  padding: 2px;
+  max-height: 40px;
 }
 
 .text-input-wrapper {

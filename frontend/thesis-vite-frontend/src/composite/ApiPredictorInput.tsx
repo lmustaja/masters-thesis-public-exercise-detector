@@ -10,7 +10,7 @@ export type ApiPredictorInputProps = {
 export const ID_PREDICTOR_OUTPUT = "predictor_out";
 
 export default function ApiPredictorInput({
-  label = "Predictor-API",
+  label = "Predictor-API -  /batch ",
 }: ApiPredictorInputProps) {
   const { setValue: setJsonValue } = useContext(JsonContext);
   const onPredictorSuccessRespones = React.useCallback(

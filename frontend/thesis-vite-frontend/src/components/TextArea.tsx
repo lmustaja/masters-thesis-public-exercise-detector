@@ -24,6 +24,7 @@ export default function TextArea({
     <div className="text-input-wrapper column">
       <label className="input-area-label">{label}</label>
       <textarea
+        className="text-area"
         placeholder={placeholder}
         value={value}
         onChange={(e) => {

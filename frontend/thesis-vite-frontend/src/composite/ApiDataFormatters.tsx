@@ -116,6 +116,15 @@ export default function ApiDataFormatters({
               onMetsFormatSuccessResponse(resp)
             }
           />
+          <div>
+            <label>
+              {resultHr
+                ? "result: " +
+                  JSON.stringify(resultMets).substring(0, 20) +
+                  "..."
+                : ""}
+            </label>
+          </div>
         </div>
       </div>
       <div className="json-formatters-second row">

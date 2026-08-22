@@ -95,13 +95,13 @@ export type ChartFromJsonProps<T = number | string> = {
 };
 
 export default function ChartFromData({
-  title = "Chart title",
+  title = "",
   datasets = exampleData,
 }: ChartFromJsonProps<number | string>) {
   return (
-    <div className="json-chart column">
+    <div className="json-chart column full-width">
       <label className="chart-title-label">{title}</label>
-      <div className="chart-wrapper">
+      <div className="chart-wrapper full-width">
         <Bar options={options} data={datasets} className="chart" />
         {/* <Chart
           type="line"

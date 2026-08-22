@@ -1,20 +1,16 @@
-import { useState } from "react";
 import reactLogo from "./assets/react.svg";
 import viteLogo from "./assets/vite.svg";
 import heroImg from "./assets/hero.png";
 import "./App.css";
-import { ViteButton } from "./components/ViteButton";
-import TextInput from "./components/TextInput";
 // import TextArea from "./components/TextArea";
 // import JsonInputArea from "./composite/JsonInputArea";
 import CombinedJsonAreaAndChart from "./composite/CombinedJsonAreaAndChart";
 import ApiDataFormatters from "./composite/ApiDataFormatters";
 import { Providers } from "./data/Providers";
 import ApiPredictorInput from "./composite/ApiPredictorInput";
+import { Divider } from "./components/Divider";
 
 function App() {
-  const [count, setCount] = useState(0);
-
   return (
     <>
       <Providers>
@@ -26,6 +22,7 @@ function App() {
               width="170"
               height="179"
               alt=""
+              fetchPriority="high"
             />
             <img src={reactLogo} className="framework" alt="React logo" />
             <img src={viteLogo} className="vite" alt="Vite logo" />
@@ -42,9 +39,11 @@ function App() {
           {/* <JsonInputArea /> */}
           {/* INITIAL RAW continuous-heartrate json and V4activity json */}
           <ApiDataFormatters />
+          <Divider />
+          <h2>Exercise detection from given HR and mets -data</h2>
           <h3>Call /api/predict/batch with auto-formatted input</h3>
           <ApiPredictorInput />
-
+          <Divider />
           <h3>Plot predictor results to graph:</h3>
           {/* The final combined json and chart */}
           <CombinedJsonAreaAndChart />

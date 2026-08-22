@@ -45,6 +45,8 @@ export default function JsonFetchArea({
         // body: json,
         body: JSON.stringify(json),
       };
+      setStatusText("Loading...");
+      setStatusClass("");
       fetch(url, requestInfo).then(
         (resp: Response) => {
           const respStatus = resp.status;
@@ -78,6 +80,9 @@ export default function JsonFetchArea({
         jsonId={jsonId}
         statusText={statusText}
         extraStatusClassNames={statusClass}
+        beforeButtonNode={
+          <label className="fetch-url-label">{`fetchUrl: ${fetchUrl}`}</label>
+        }
         onJsonSubmit={onJsonSubmitted}
       />
     </div>

@@ -85,8 +85,8 @@ export default function CombinedJsonAreaAndChart({
           submitButtonText="Update chart"
         />
       </div>
-      <div className="chart-container-big">
-        <ChartFromData title="chart-title" datasets={datasets} />
+      <div className="chart-container-big full-width">
+        <ChartFromData title="Probabilities chart" datasets={datasets} />
       </div>
     </div>
   );
