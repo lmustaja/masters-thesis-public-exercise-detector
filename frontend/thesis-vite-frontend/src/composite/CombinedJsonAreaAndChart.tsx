@@ -1,6 +1,7 @@
 import JsonInputArea from "./JsonInputArea";
 import ChartFromData, { type DataSets } from "./ChartFromJson";
 import React from "react";
+import { ID_PREDICTOR_OUTPUT } from "./ApiPredictorInput";
 
 export type CombinedJsonAreaAndChartProps = {
   label?: string;
@@ -33,7 +34,7 @@ export type BarLabelsAndValues = {
 };
 
 export default function CombinedJsonAreaAndChart({
-  label = "Put json body content here for the chart:",
+  label = "Predictor API results (probabilities):",
 }: CombinedJsonAreaAndChartProps) {
   const [barLabelsAndValues, setBarLabelsAndValues] =
     React.useState<BarLabelsAndValues>({
@@ -77,7 +78,12 @@ export default function CombinedJsonAreaAndChart({
   return (
     <div className="input-area-and-chart column">
       <div className="json-input-container">
-        <JsonInputArea label={label} onJsonSubmit={onJsonSubmitted} />
+        <JsonInputArea
+          jsonId={ID_PREDICTOR_OUTPUT}
+          label={label}
+          onJsonSubmit={onJsonSubmitted}
+          submitButtonText="Update chart"
+        />
       </div>
       <div className="chart-container-big">
         <ChartFromData title="chart-title" datasets={datasets} />

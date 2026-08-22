@@ -1,19 +1,24 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { JsonContext } from "../data/JsonContext";
 
 export type TextAreaProps = {
   label: string;
-  onSetValueCallback: (value: string) => void;
+  jsonId: string;
+  // onSetValueCallback: (value: string) => void;
   placeholder?: string;
 };
 
 export default function TextArea({
   label,
-  onSetValueCallback,
+  jsonId,
+  // onSetValueCallback,
   placeholder,
 }: TextAreaProps) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_focus, setFocused] = useState<boolean>(false);
-  const [value, setValue] = useState<string>("");
+  const { values, setValue } = useContext(JsonContext);
+  const value = values?.[jsonId] ?? "";
+  console.log("TextArea." + jsonId + ".value= " + value);
 
   return (
     <div className="text-input-wrapper column">
@@ -22,8 +27,8 @@ export default function TextArea({
         placeholder={placeholder}
         value={value}
         onChange={(e) => {
-          setValue(e.target.value);
-          onSetValueCallback(e.target.value);
+          setValue(jsonId, e.target.value);
+          // onSetValueCallback(e.target.value);
         }}
         // onInput={(inpt) => onInputChanged(inpt)}
 

@@ -32,7 +32,7 @@ const options = {
     },
     title: {
       display: true,
-      text: "Chart.js Bar Chart",
+      text: "", // title in chart
     },
   },
   scales: {
