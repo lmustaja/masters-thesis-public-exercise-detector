@@ -3,6 +3,7 @@ import ChartFromData, { type DataSets } from "./ChartFromJson";
 import React from "react";
 import { ID_PREDICTOR_OUTPUT } from "./ApiPredictorInput";
 import { dayMinuteToHHmmString } from "../helpers/dayMinuteToHHmmString";
+import { ViteButton } from "../components/ViteButton";
 // import type { Chart } from "chart.js";
 
 export type CombinedJsonAreaAndChartProps = {
@@ -22,8 +23,10 @@ export default function CombinedJsonAreaAndChart({
       labels: ["label1", "label2", "label3"],
       values: [1, 2, 3],
     });
+  const [detectLimit, setDetectLimit] = React.useState<number>(0.4);
 
   const onJsonSubmitted = React.useCallback(
+    // updating chart
     (areaText) => {
       try {
         const parsedJson = JSON.parse(areaText);
@@ -49,9 +52,17 @@ export default function CombinedJsonAreaAndChart({
     labels: barLabelsAndValues.labels,
     datasets: [
       {
-        label: "bar values",
+        label: "prediction values",
         data: barLabelsAndValues.values,
         backgroundColor: "#286fb6",
+      },
+      {
+        label: `Detection by given limit ( ${detectLimit.toFixed(2)} )`,
+        data: barLabelsAndValues.values.map((val, i) => {
+          // console.log("detectLimit and val = " + [detectLimit, val]);
+          return val > detectLimit ? detectLimit : 0.0;
+        }),
+        backgroundColor: "#f86fb6",
       },
     ],
   };
@@ -64,6 +75,20 @@ export default function CombinedJsonAreaAndChart({
           label={label}
           onJsonSubmit={onJsonSubmitted}
           submitButtonText="Update chart"
+        />
+      </div>
+      <p>Change detection limit</p>
+      <div className="row full-width centered-children">
+        <ViteButton
+          text="Decrease"
+          classNameOverride="small-button"
+          onClick={() => setDetectLimit((val) => val - 0.05)}
+        />
+        <div className="hordivider"></div>
+        <ViteButton
+          text="Increase"
+          classNameOverride="small-button"
+          onClick={() => setDetectLimit((val) => val + 0.05)}
         />
       </div>
       <div className="chart-container-big full-width">

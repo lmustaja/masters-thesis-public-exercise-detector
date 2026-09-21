@@ -47,6 +47,7 @@ function App() {
           <h3>Plot predictor results to graph:</h3>
           {/* The final combined json and chart */}
           <CombinedJsonAreaAndChart />
+          <div className="empty-100px"></div>
         </section>
 
         <div className="ticks"></div>
@@ -57,7 +58,6 @@ function App() {
               <use href="/icons.svg#documentation-icon"></use>
             </svg>
             <h2>Documentation</h2>
-            <p>Your questions, answered</p>
             <ul>
               <li>
                 <a href="https://vite.dev/" target="_blank">
