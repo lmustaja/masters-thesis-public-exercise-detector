@@ -163,7 +163,10 @@ def get_exer_class(subtype):
     exer_class = 1.2
   return exer_class
 
+already_added_one_exercise=False
 def add_exercise_column_to_df(df, exercise):
+  global already_added_one_exercise
+  print("-- Adding exercise to dataframe..")
   exer_start = to_pd_time(exercise["date"], exercise["start"]).time()
   exer_end = to_pd_time(exercise["date"], exercise["end"]).time()
   subtype = exercise["subtype"] # light walking, light-moderate walking, moderate-high walking
@@ -171,10 +174,16 @@ def add_exercise_column_to_df(df, exercise):
   empty_class = 0.0
   print("exercise_start = ", exer_start)
   print("exercise_end   = ", exer_end)
+  print("detected class value = ", exer_class)
   ## insert column where timestamp matches between exer start - end
-  df['exercise'] = df['timestamp'].dt.time.apply(
-    lambda t: exer_class if exer_start <= t <= exer_end else empty_class
-  )
+  if not already_added_one_exercise: # -> apply to full dataframe (adds 0-values too)
+    df['exercise'] = df['timestamp'].dt.time.apply(
+      lambda t: exer_class if exer_start <= t <= exer_end else empty_class
+    )
+  else: ## -> only update this exercise timespan
+     only_this_exercise_timespan_mask = df["timestamp"].dt.time.between(exer_start, exer_end)
+     df.loc[only_this_exercise_timespan_mask, "exercise"] = exer_class
+  already_added_one_exercise = True
 
 
 import json
@@ -196,18 +205,18 @@ def add_labels_to_dataframe(df, y, m, d): # dataframe, year, month, day
   exercise_labels_found = False
   for exer in exercises:
     print(exer)
-    ## Pick only todays exercise if found.
+    ## Pick only todays exercise(s) if found.
     print("today: ", today)
     print("exer date: ", exer["date"])
     if exer["date"] == today:
       if not exercise_labels_found:
-        print("TODAY's exercise labels found (first time):")
+        print("TODAY's exercise labels found! exercise:")
         print(exer)
         ## Adding exercise column to df
         add_exercise_column_to_df(df, exer)
-      else:
-        print("WARNING! found another exercise labels for today!! skipping..")
-        assert(False) # TODO: decide what to do in this case. ok for now.
+      # else: just adding all - enough for our use-case
+        # print("WARNING! found another exercise labels for today!! skipping..")
+        # assert(False) # TODO: decide what to do in this case. ok for now.
   print("df after (trying) adding exercise column: ")
   print("df_hr_only.head = \n"+str(df.head()))
 
@@ -254,6 +263,10 @@ def main():
 
   ## Let's read existing exercise-labels.json and add those to dataframe aswell.
   add_labels_to_dataframe(datafram, year, month, day)
+
+  ## print out the exercise columns:
+  print("-- PRINTING DATAFRAME EXERCISE TIMES -- ")
+  print(datafram.loc[datafram["exercise"] > 0.5, "timestamp"])
 
   ## SAVE Dataframe to file as .feather
   foldername="dataframes"

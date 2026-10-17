@@ -29,17 +29,22 @@ def get_sub_type(indic):
 
 WALK_START=["WALK_1", "WALK_2", "WALK_3"]
 WALK_END=["WALK_0"]
+current_exercise_i=0
 def insert_exercise_labels(desc_str, time, exers):
+  global current_exercise_i
+  exer_key = "walking_"+str(current_exercise_i)
   for ws in WALK_START:
     if ws in desc_str:
-      exers["walking"] = {
+      ## using growing numbering to separate same date exercises
+      exers[exer_key] = {
         "start": f"{time}",
         "end": "",
         "subtype": get_sub_type(ws) 
       }
   for we in WALK_END:
     if we in desc_str:
-      exers["walking"]["end"] = f"{time}"
+      exers[exer_key]["end"] = f"{time}"
+      current_exercise_i+=1 ## once walk ended, next marked is +1 index
 
 
 ALL_EXERCISES = []
