@@ -22,7 +22,7 @@ public class FormatterRestController {
     System.out.println("FormatterRestController: formatting v4 activities: " + v4_activities.toString().hashCode());
     float[] mets = DataFormatter.pickMetsToMinuteIntervalFloats(v4_activities);
     // DEBUGGING: log out mets size
-    System.out.println("FormatterRestController: mets.length = " + mets.length);
+    // System.out.println("FormatterRestController: mets.length = " + mets.length);
     return ResponseEntity.ok().body(mets);
   }
 
