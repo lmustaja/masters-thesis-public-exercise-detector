@@ -10,11 +10,10 @@
   - [ ] build better - fair automatic evaluation and scoring with new data
   - [X] with same sets - comparing non-normalized and normalized inputs
     - [ ] Run evals with also the new automated scoring!
-  - [ ] 1D-conv - with same sets - compare 1D-convol. model against MLP
-  - [ ] RNN - same sets - compare against MLP + 1D-conv
+  - [.] 1D-conv - with same sets - compare 1D-convol. model against MLP - spiked,seems reasonable
+  - [X] RNN - same sets - compare against MLP + 1D-conv - spiked, was not better - lagging starts and ends, as well as overall worse even in overpred.
 
 
 
 - [ ] 1.3 Model -> some extra inputs to make start/end detection better?
-   - Alternative1: previous output as input - serves as "exercise ongoing or not" detector (see if RNN already covers this.)
    - Alternative2: Time_of_day as 1.0-0.0 value and End_of_day as 0.0-1.0 value 
