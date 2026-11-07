@@ -20,25 +20,11 @@
   - [X] FIX: data fetcher /v3/ automatic authentication and data-fetch (without scripts)
   - [X] ADD: data fetcher /v3/ rest of the data, exerices, skincontacts + checking missing data for last 30 days for all v3 aswell
 
-- [ ] Refine data-collection plan to reflect found issues and refine timeline to match the needs. (Need to do some data-analysis first to recognize the pain-points)
-
-## Smaller points
-
 ### Data-collection
-- [ ] Script or node-ts task for parsing through daily-notes for relevant labels
-- [ ] Reformatter for all/exercises, they contain duplicate data - > to 1 file
-- [ ] DF - Add better error-case handling (not just logging out errors)?
-- [ ] 
+- [X] All done (except writing and related pic refs)
 
 ### Data-analysis
-- [ ] Graph-plotting for different orders of derivative of hr and mets
-  - [ ] Any useful characteristics in that? -> write down results
-- [ ] Script to go through (formatted?) labels and corresponding data
-  - [ ] v1 for Quick-look of the data and labels - labeling quality?
-  - [ ] v2 - better formatted version - aimed towards the final usage
+- [ ] Finish v1.3 models and scores (see ./data-analysis/jupyter/TODO.md)
 
 ### Microservice
-- [ ] Setup java-tools (spring?) for REST API microservice development
-- [ ] Setup logging tools (check free options?)
-- [ ] Docker/podman for containerized application
-- [ ] 
+- [x] All done
