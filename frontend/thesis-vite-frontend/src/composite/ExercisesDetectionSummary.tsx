@@ -48,14 +48,62 @@ export const only_consecutive_indexes = (
   return false;
 };
 
+const avg = (arr: number[]): number => {
+  if (arr?.length < 1) return 0.0;
+  let total: number = 0.0;
+  for (let i = 0; i < arr.length; i++) {
+    total += arr[i];
+  }
+  return total / arr.length;
+};
+
 export type FoundExercise = {
   start_time: string;
   end_time: string;
+  values: number[];
+  avg?: number;
 };
 
-// export const summarize_exercises_from_filtered = (filtered_indexes) => {
+const summarize_exercises_from_filtered = (filtered_indexes, datas) => {
+  const found_exers: FoundExercise[] = [];
+  // First detect all consecutive samples, counted as 1 exercise
+  let prev_index = -2; // to ensure first init in else-branch.
+  for (const f_index of filtered_indexes) {
+    const index_time = dayMinuteToHHmmString(f_index, +15);
+    const index_val = datas[f_index];
+    console.log("f_index = " + f_index + " - time: " + index_time);
+    // if prev_index is -1 less -> is same exercise
+    if (prev_index == f_index - 1) {
+      // is connecting to prev
+      // just add current val to that exer values
+      // adding to last found exercise since continuing sequence:
+      found_exers[found_exers.length - 1].values.push(index_val);
+      // Update also end-time, so once there is jump, last end-time is left standing.
+      found_exers[found_exers.length - 1].end_time = index_time;
+      // NOTE: if first one, created in else and first value picked there.
+    } else {
+      // new exercise object needed
+      // Creating initial or next found exercise
+      const new_found_exercise: FoundExercise = {
+        start_time: index_time,
+        end_time: "", // added last
+        values: [index_val], // adding first value
+      };
+      found_exers.push(new_found_exercise);
+    }
+    // saving current as prev for next
+    prev_index = f_index;
+  }
+  // for each exercise, calculate avg vals during that exercise:
+  for (const exer of found_exers) {
+    exer.avg = avg(exer.values);
+    console.log("AVG of values for found exercise: " + exer.avg);
+  }
 
-// }
+  console.log("FOUND EXERCISES: " + JSON.stringify(found_exers));
+
+  return found_exers;
+};
 
 export default function ExerciseDetectorSummary({
   datasets,
@@ -72,13 +120,17 @@ export default function ExerciseDetectorSummary({
   );
 
   // transforming the indexes to corresponding hh:mm representation
-  const times_over_limit = indexes_over_limit.map((i) =>
-    dayMinuteToHHmmString(i, +15),
+  // const times_over_limit = indexes_over_limit.map((i) =>
+  //   dayMinuteToHHmmString(i, +15),
+  // );
+  // const times_over_limit2 = filtered_indexes.map((i) =>
+  //   dayMinuteToHHmmString(i, +15),
+  // );
+  // Instead, detecting from filtered indexes to clean FoundExercise objects.
+  const found_exercises = summarize_exercises_from_filtered(
+    filtered_indexes,
+    datas,
   );
-  const times_over_limit2 = filtered_indexes.map((i) =>
-    dayMinuteToHHmmString(i, +15),
-  );
-  const result = "WIP";
 
   return (
     <div className="predictor-api-caller-wrapper col full-width">
@@ -86,9 +138,8 @@ export default function ExerciseDetectorSummary({
         <div>
           datas: {JSON.stringify(datas)}
           inds over limit: {JSON.stringify(indexes_over_limit)}
-          times over limit: {JSON.stringify(times_over_limit)}
-          times over limit2: {JSON.stringify(times_over_limit2)}
-          datasets: {JSON.stringify(result)}
+          filtered_indexes: {JSON.stringify(filtered_indexes)}
+          found_exercises: {JSON.stringify(found_exercises)}
         </div>
       ) : (
         <></>
