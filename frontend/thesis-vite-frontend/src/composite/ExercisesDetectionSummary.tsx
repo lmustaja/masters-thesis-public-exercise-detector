@@ -119,14 +119,7 @@ export default function ExerciseDetectorSummary({
     only_consecutive_indexes(i_val, i, indexes_over_limit, 4),
   );
 
-  // transforming the indexes to corresponding hh:mm representation
-  // const times_over_limit = indexes_over_limit.map((i) =>
-  //   dayMinuteToHHmmString(i, +15),
-  // );
-  // const times_over_limit2 = filtered_indexes.map((i) =>
-  //   dayMinuteToHHmmString(i, +15),
-  // );
-  // Instead, detecting from filtered indexes to clean FoundExercise objects.
+  // Detecting from filtered indexes to clean FoundExercise objects.
   const found_exercises = summarize_exercises_from_filtered(
     filtered_indexes,
     datas,
@@ -135,12 +128,12 @@ export default function ExerciseDetectorSummary({
   return (
     <div className="predictor-api-caller-wrapper col full-width">
       {datasets && detectLimit ? (
-        <div>
-          datas: {JSON.stringify(datas)}
-          inds over limit: {JSON.stringify(indexes_over_limit)}
-          filtered_indexes: {JSON.stringify(filtered_indexes)}
-          found_exercises: {JSON.stringify(found_exercises)}
-        </div>
+        <ul>
+          {found_exercises.map((exer: FoundExercise) => {
+            const li_text = `Exercise found - from between ${exer.start_time} - ${exer.end_time}.   --  (avg of prediction vals: ${exer?.avg})`;
+            return <li>{li_text}</li>;
+          })}
+        </ul>
       ) : (
         <></>
       )}
