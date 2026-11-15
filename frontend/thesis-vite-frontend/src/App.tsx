@@ -47,6 +47,7 @@ function App() {
           <h3>Plot predictor results to graph:</h3>
           {/* The final combined json and chart */}
           <CombinedJsonAreaAndChart />
+          <Divider />
           <div className="empty-100px"></div>
         </section>
 
