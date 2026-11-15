@@ -9,4 +9,4 @@ services:
       - ./src/main/resources/models:/app/models
     environment:
       # remapped model path (env-var) in container
-      - MODEL_PATH=/app/models/LM_SAM_V1.22_mass_tr_7.1_1.5k_e87.0_o2.4_414.420.529.603.606._8.12.tf
+      - MODEL_PATH=/app/models/LM_SAM_V1.25_mlp_9.1_1.9k_e94.1_o1.8_z_817.820.708.628.908.909.911..tf

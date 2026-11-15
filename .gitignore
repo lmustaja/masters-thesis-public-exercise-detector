@@ -18,3 +18,4 @@ data-analysis/jupyter/keras_models
 data-analysis/objects
 backend/detector/src/main/resources/models
 backend/detector/src/test/java/com/mythesis/atd/detector/testdata
+data-analysis/jupyter/models/LM_SAM_V1.25_mlp_9.1_1.9k_e94.1_o1.8_z_817.820.708.628.908.909.911..tf
