@@ -6,12 +6,7 @@ export type ExerciseDetectorSummaryInputProps = {
   detectLimit?: number;
 };
 
-export const only_consecutive_indexes = (
-  i_val,
-  i,
-  full_arr,
-  min_consecutive = 4,
-) => {
+const only_consecutive_indexes = (i_val, i, full_arr, min_consecutive = 4) => {
   // index must have 4 or more neighbours to be considered detectable sequence - otherwise dropped
   let left_neighbours: number = 0;
   let right_neighbours: number = 0;
