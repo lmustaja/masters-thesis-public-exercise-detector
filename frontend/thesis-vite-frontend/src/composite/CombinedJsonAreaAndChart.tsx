@@ -4,6 +4,8 @@ import React from "react";
 import { ID_PREDICTOR_OUTPUT } from "./ApiPredictorInput";
 import { dayMinuteToHHmmString } from "../helpers/dayMinuteToHHmmString";
 import { ViteButton } from "../components/ViteButton";
+import { Divider } from "../components/Divider";
+import ExerciseDetectorSummary from "./ExercisesDetectionSummary";
 // import type { Chart } from "chart.js";
 
 export type CombinedJsonAreaAndChartProps = {
@@ -58,7 +60,8 @@ export default function CombinedJsonAreaAndChart({
       },
       {
         label: `Detection by given limit ( ${detectLimit.toFixed(2)} )`,
-        data: barLabelsAndValues.values.map((val, i) => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        data: barLabelsAndValues.values.map((val, _i) => {
           // console.log("detectLimit and val = " + [detectLimit, val]);
           return val > detectLimit ? detectLimit : 0.0;
         }),
@@ -93,6 +96,15 @@ export default function CombinedJsonAreaAndChart({
       </div>
       <div className="chart-container-big full-width">
         <ChartFromData title="Probabilities chart" datasets={datasets} />
+      </div>
+
+      <div>
+        <Divider />
+        <h3>Detected potential exercises:</h3>
+        <ExerciseDetectorSummary
+          datasets={datasets}
+          detectLimit={detectLimit}
+        />
       </div>
     </div>
   );
