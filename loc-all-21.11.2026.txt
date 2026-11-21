@@ -1,0 +1,27 @@
+github.com/AlDanial/cloc v 2.06  T=0.36 s (355.5 files/s, 112897.6 lines/s)
+-------------------------------------------------------------------------------
+Language                     files          blank        comment           code
+-------------------------------------------------------------------------------
+TypeScript                      54            297            439           3800
+Jupyter Notebook                 8              0          29534           1957
+Python                           6            134            241            932
+Markdown                        14            207              1            736
+Java                            12            113             74            484
+Bourne Shell                    13            116            123            478
+CSS                              2             46             15            368
+XML                              2              3              0            217
+Maven                            1              0             70            182
+DOS Batch                        1             24              0            165
+Text                             5              1              0             55
+Dockerfile                       1             10             20             34
+SVG                              4              0              0             27
+JavaScript                       1              1              0             21
+YAML                             2              2              3             16
+HTML                             1              0              0             13
+Properties                       2              0              0              6
+-------------------------------------------------------------------------------
+SUM:                           129            954          30520           9491
+-------------------------------------------------------------------------------
+
+by:
+npx cloc . --exclude-dir=node_modules,dist,build,.git,keras_models,models,data,v4_data,v4_activities,diary,dataframes,.obsidian,.trash,.vscode,writing --not-match-f=".*\.json$"> loc-all-<date>.txt
