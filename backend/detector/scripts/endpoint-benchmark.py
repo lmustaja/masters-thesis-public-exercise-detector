@@ -37,5 +37,5 @@ for i in range(REPEATS):
   times.append(t)
 times.sort()
 print(f"payload {len(body)/1024:.0f} kB, {REPEATS} requests.")
-print(f"mean {statistics.mean(times)}:.1f ms, median {statistics.median(times):.1f} ms")
+print(f"mean {statistics.mean(times):.1f} ms, median {statistics.median(times):.1f} ms")
 print(f"min {times[0]:.1f} ms, max {times[-1]:.1f} ms, 95th percentile {times[int(0.95*REPEATS)]:.1f} ms.")
