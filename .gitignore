@@ -4,7 +4,11 @@
 .obsidian/plugins/obsidian-git/obsidian_askpass.sh
 .trash/ # mobile trash folder, ignore
 .client.txt
-data-collection/data
+data-collection/data/*
+!data-collection/data/2026-09-11/
+!data-collection/data/2026-09-11/**
+!data-collection/data/2026-09-18/
+!data-collection/data/2026-09-18/**
 data-analysis/__pycache__
 
 /data-collection/v4_data/
