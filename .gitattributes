@@ -1,0 +1,5 @@
+*.pb binary
+*.h5 binary
+*.keras binary
+*.index binary
+**/variables.data-*-of-* binary
